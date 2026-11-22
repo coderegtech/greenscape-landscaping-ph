@@ -1,0 +1,15 @@
+# Keep secrets and local artifacts out of `vercel deploy` uploads (the CLI does not ignore .env by default).
+.env
+.env.*
+!.env.example
+.local
+.claude
+.hallmark
+tests
+.playwright-mcp
+playwright-report
+test-results
+docs
+supabase/.temp
+**/node_modules
+**/.next
