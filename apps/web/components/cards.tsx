@@ -15,7 +15,7 @@ export function cardGrid(n: number) {
 export function ProjectCard({ p, priority }: { p: ProjectSummary; priority?: boolean }) {
   return (
     <article className="group relative flex min-w-0 flex-col gap-3">
-      <Photo src={p.cover.url} alt={p.cover.alt} blurDataUrl={p.cover.blurDataUrl} ratio="4 / 3" priority={priority} sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw" className="transition-transform duration-(--dur-long) ease-out group-hover:scale-[1.03]" />
+      <Photo src={p.cover.url} alt={p.cover.alt} blurDataUrl={p.cover.blurDataUrl} ratio="4 / 3" priority={priority} sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw" className="transition-transform duration-(--dur-long) ease-out group-hover:scale-[1.03] gs-parallax" />
       <div className="flex flex-col gap-1">
         <p className="label">
           {PROJECT_CATEGORIES[p.category] ?? p.category}
@@ -41,7 +41,7 @@ export function ProjectFeature({ p, flip, priority }: { p: ProjectSummary; flip?
   return (
     <article className="lift-card group relative grid min-w-0 overflow-clip rounded-[var(--radius-card)] border border-rule bg-paper shadow-soft md:grid-cols-2">
       <div className={`relative ${flip ? 'md:order-2' : ''}`}>
-        <Photo src={p.cover.url} alt={p.cover.alt} blurDataUrl={p.cover.blurDataUrl} ratio="4 / 3" priority={priority} sizes="(min-width: 48rem) 40rem, 100vw" frameClassName="!rounded-none frame-shimmer h-full md:!aspect-auto md:min-h-[24rem]" className="lift-card-img" />
+        <Photo src={p.cover.url} alt={p.cover.alt} blurDataUrl={p.cover.blurDataUrl} ratio="4 / 3" priority={priority} sizes="(min-width: 48rem) 40rem, 100vw" frameClassName="!rounded-none frame-shimmer h-full md:!aspect-auto md:min-h-[24rem]" className="lift-card-img gs-parallax" />
         <span className="absolute top-4 left-4 rounded-pill bg-signal px-3 py-1.5 text-xs font-bold text-signal-ink shadow-soft">{category}</span>
         {p.imageCount > 1 && (
           <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-pill bg-ink/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
@@ -71,7 +71,7 @@ export function ProjectFeature({ p, flip, priority }: { p: ProjectSummary; flip?
 export function ArticleCard({ a, priority }: { a: ArticleSummary; priority?: boolean }) {
   return (
     <article className="group relative flex min-w-0 flex-col gap-3">
-      <Photo src={a.cover.url} alt={a.cover.alt} blurDataUrl={a.cover.blurDataUrl} ratio="3 / 2" priority={priority} sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw" className="transition-transform duration-(--dur-long) ease-out group-hover:scale-[1.03]" />
+      <Photo src={a.cover.url} alt={a.cover.alt} blurDataUrl={a.cover.blurDataUrl} ratio="3 / 2" priority={priority} sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw" className="transition-transform duration-(--dur-long) ease-out group-hover:scale-[1.03] gs-parallax" />
       <div className="flex flex-col gap-2">
         <h3 className="text-xl">
           <Link href={`/stories/${a.slug}`} className="no-underline after:absolute after:inset-0 hover:text-signal">
@@ -92,7 +92,7 @@ export function ArticleCard({ a, priority }: { a: ArticleSummary; priority?: boo
 export function ServiceCard({ s, index }: { s: ServiceSummary; index: number }) {
   return (
     <article className="lift-card group relative flex h-full min-w-0 flex-col overflow-clip rounded-[var(--radius-card)] border border-rule bg-paper shadow-soft">
-      <Photo src={s.hero.url} alt={s.hero.alt} blurDataUrl={s.hero.blurDataUrl} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw" priority={index < 2} frameClassName="!rounded-none frame-shimmer" className="lift-card-img" />
+      <Photo src={s.hero.url} alt={s.hero.alt} blurDataUrl={s.hero.blurDataUrl} ratio="4 / 3" sizes="(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 100vw" priority={index < 2} frameClassName="!rounded-none frame-shimmer" className="lift-card-img gs-parallax" />
       <div className="flex flex-1 flex-col gap-2 p-5 md:p-6">
         <h3 className="text-2xl">
           <Link href={`/services/${s.slug}`} className="no-underline after:absolute after:inset-0 group-hover:text-signal">

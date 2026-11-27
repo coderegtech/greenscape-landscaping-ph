@@ -22,7 +22,7 @@ test.describe('motion is optional', () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto(`${WEB}/design`);
-    // Reveals are CSS scroll animations: with no JavaScript at all, each one is fully visible once scrolled to.
+    // Reveals only hide content once JavaScript is there to play them: with none, each one is fully visible.
     for (const el of await page.locator('[data-reveal]').all()) {
       await el.scrollIntoViewIfNeeded();
       await expect(el).toHaveCSS('opacity', '1');

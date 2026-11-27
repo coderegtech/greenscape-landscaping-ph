@@ -81,7 +81,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           {a.images.map((im) => (
             // Editorial photos open through a mask; the paragraphs around them stay still while being read.
             <Reveal key={im.url} kind="mask" className="max-w-[48rem]">
-              <Photo src={im.url} alt={im.alt} blurDataUrl={im.blurDataUrl} ratio="3 / 2" sizes="(min-width: 48rem) 48rem, 100vw" />
+              <Photo src={im.url} alt={im.alt} blurDataUrl={im.blurDataUrl} ratio="3 / 2" sizes="(min-width: 48rem) 48rem, 100vw" className="gs-parallax" />
             </Reveal>
           ))}
         </div>
