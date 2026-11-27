@@ -11,6 +11,15 @@ const REVALIDATE = 300;
 
 export class CmsUnavailable extends Error {}
 
+// Stored media URLs carry the origin of the Supabase that wrote them (local: 127.0.0.1:54321); a deployment reaches
+// that same storage under its own NEXT_PUBLIC_SUPABASE_URL (e.g. a tunnel), so point them there. No-op locally.
+const LOCAL_SUPABASE = /https?:\/\/(?:127\.0\.0\.1|localhost):54321(?=\/storage\/v1\/object\/public\/)/g;
+export async function readJson<T>(res: Response): Promise<T> {
+  const target = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
+  const text = await res.text();
+  return JSON.parse(target ? text.replace(LOCAL_SUPABASE, target) : text) as T;
+}
+
 /**
  * `previewable`: single-document reads honour draft mode (CMS preview: drafts, server-to-server, never cached).
  * Lists never do: they show published content only, and they run in generateStaticParams, where draftMode() is forbidden.
@@ -27,7 +36,7 @@ async function get<T>(path: string, tags: string[], previewable = false): Promis
   }
   if (res.status === 404) return null;
   if (!res.ok) throw new CmsUnavailable(`CMS ${path} → ${res.status}`);
-  return res.json() as Promise<T>;
+  return readJson<T>(res);
 }
 
 type Envelope = { slug: string; publishedAt: string | null; seo: { title?: string; description?: string; ogImage?: MediaRef } };

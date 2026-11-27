@@ -1,6 +1,6 @@
 import 'server-only';
 import type { CatalogQuery } from '@greenscape/validation';
-import { CmsUnavailable } from './cms';
+import { CmsUnavailable, readJson } from './cms';
 
 // Catalogue reads: cached by Next and tagged, so a product save in the admin revalidates exactly those pages.
 // Stock is never part of these responses; the product page asks for it live from the browser.
@@ -25,7 +25,7 @@ async function get<T>(path: string, tags: string[]): Promise<T | null> {
   }
   if (res.status === 404) return null;
   if (!res.ok) throw new CmsUnavailable(`shop ${path} → ${res.status}`);
-  return res.json() as Promise<T>;
+  return readJson<T>(res);
 }
 
 export const shop = {
