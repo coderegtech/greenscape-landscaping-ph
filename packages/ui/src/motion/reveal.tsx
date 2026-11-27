@@ -4,9 +4,9 @@ import type { CSSProperties, ElementType, ReactNode } from 'react';
 export type RevealKind = 'rise' | 'down' | 'left' | 'right' | 'scale' | 'fade' | 'mask';
 
 /**
- * Reveals its content as it scrolls into view, in CSS only (scroll-driven animation, theme.css). Nothing waits for
- * JavaScript, so content already on screen paints immediately (it was delaying LCP by seconds on phones when this was
- * an IntersectionObserver). Browsers without scroll timelines, and reduced motion, simply show the content.
+ * Slides and fades its content in once when it scrolls into view (played by reveal-latch.tsx, theme.css). Content
+ * already on screen at load is never hidden, so it paints immediately and never delays LCP; JavaScript off and
+ * reduced motion simply show the content.
  * Pick the direction from the layout: headings rise, a column slides in from its own side, photos use mask.
  * Don't put it on an element with its own transform (hover lifts): wrap that element instead.
  */

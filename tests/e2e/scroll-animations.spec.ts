@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { WEB } from './helpers';
 
 // Website-wide scroll reveals (packages/ui/src/motion/reveal.tsx, theme.css, reveal-latch.tsx; docs/ui-ux/scroll-animations.md):
-// below-the-fold content starts hidden and arrives as it is scrolled to, is never left hidden, never fades out again
+// below-the-fold content starts hidden and slides in once when scrolled to, is never left hidden, never fades out again
 // when scrolling back up, parallax stays inside its frame, and nothing overflows or logs errors.
 const STORY = '/stories/a-new-digital-home-greenscape-unveils-official-website';
 const PROJECT = '/projects/sustainable-landscaping-in-action';
@@ -65,9 +65,8 @@ test.describe('scroll animations', () => {
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} overflows`).toBeLessThanOrEqual(0);
         });
         if (w === 1440 || w === 390) await info.attach(`${w}${path.replaceAll('/', '_') || '_home'}.png`, { body: await page.screenshot(), contentType: 'image/png' });
-        // At the bottom, every reveal on the page has played.
-        const hidden = (await reveals(page)).filter((r) => r.opacity < 1);
-        expect(hidden.map((r) => r.name), `${path}: still hidden at the bottom`).toEqual([]);
+        // At the bottom, every reveal on the page has played (the last ones may still be finishing their 0.9s slide).
+        await expect.poll(async () => (await reveals(page)).filter((r) => r.opacity < 1).map((r) => r.name), { message: `${path}: still hidden at the bottom`, timeout: 3000 }).toEqual([]);
 
         // Back up: anything on screen, even half below the fold, stays fully visible (the latch).
         await sweep(page, 'up', async () => {
@@ -98,7 +97,7 @@ test.describe('scroll animations', () => {
     const page = await ctx.newPage();
     await page.goto(`${WEB}/`);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    // Scroll-driven CSS needs no script: the last reveals have played at the bottom of the page.
+    // Without script nothing is ever hidden: the last reveals are visible at the bottom of the page.
     await expect(page.locator(REVEALS).last()).toHaveCSS('opacity', '1');
     await expect(page.getByRole('link', { name: 'Request a quote' }).last()).toBeVisible();
     await ctx.close();

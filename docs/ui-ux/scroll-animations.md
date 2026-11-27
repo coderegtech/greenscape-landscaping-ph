@@ -6,11 +6,11 @@ Every public page reveals its sections as they scroll into view: headings rise, 
 
 | Piece | File | What it does |
 |---|---|---|
-| Keyframes, directions, stagger, latch rule | `packages/ui/src/styles/theme.css` (search "Scroll reveal") | `[data-reveal="kind"]` and `[data-stagger="kind"] > *` run a CSS scroll-driven animation (`animation-timeline: view()`) over the first 60% of the element's entry, eased with `--ease-out`. Travel is `--reveal-y` 20 px / `--reveal-x` 32 px, 12 / 16 px on phones. |
+| Keyframes, directions, stagger, latch rule | `packages/ui/src/styles/theme.css` (search "Scroll reveal") | `[data-pending]` (set by RevealLatch on content below the fold) holds a reveal at opacity 0 until it plays. Travel is `--reveal-y` 48 px / `--reveal-x` 64 px, 28 / 32 px on phones (read by RevealLatch). |
 | `Reveal` | `packages/ui/src/motion/reveal.tsx` | Server component: one element, `kind` = `rise` (default), `down`, `left` (in from the right), `right` (in from the left), `scale`, `fade`, `mask` (photos); `index` staggers. |
 | `Stagger` | same file | Server component: every direct child reveals, staggered by column, without a wrapper per card. On an existing element, the plain attribute `data-stagger="rise"` does the same. |
-| `RevealLatch` | `packages/ui/src/motion/reveal-latch.tsx`, mounted once in `apps/web/app/layout.tsx` | Scroll-driven animations run backwards when an element leaves through the bottom of the screen. Once a reveal has played (its animation reports progress 1), the latch sets `data-revealed` and theme.css drops the animation, so seen content never fades out again. One IntersectionObserver (thresholds every 5%) and one MutationObserver (new reveals from navigation, filters, "show more"), batched per frame; no work on scroll. |
-| Parallax | `.gs-parallax` (theme.css), `Parallax` (`packages/ui/src/motion/parallax.tsx`) | ±6% `translate` while the frame crosses the screen, inside a clipping frame. |
+| `RevealLatch` | `packages/ui/src/motion/reveal-latch.tsx`, mounted once in `apps/web/app/layout.tsx` | Plays the reveals. Content on screen when it mounts is left alone (`data-revealed`, never hidden, so no LCP delay); content below the fold gets `data-pending` and, once 10% up the screen, a one-time Web Animations slide-and-fade (1 s, ease-out, 90 ms stagger per `--i`, capped at 6) and `data-revealed`, so it never hides again. Not-yet-rendered reveals (streamed in a hidden container) wait for a later scan. One IntersectionObserver and one MutationObserver (new reveals from navigation, filters, "show more"), batched per frame; no work on scroll. Reduced motion: does nothing. |
+| Parallax | `.gs-parallax` (theme.css), `Parallax` (`packages/ui/src/motion/parallax.tsx`) | ±10% `translate` (scaled 1.22 so the edges never show; card hover zoom builds on it) while the frame crosses the screen, inside a clipping frame. |
 | Header entrance | `.hero-in` | Above-the-fold headings (`PageHero`, `PageHeader`) use a CSS time-based entrance that starts with the first paint, never a scroll reveal. |
 
 ### Usage
@@ -26,7 +26,7 @@ import { Reveal, Stagger } from '@greenscape/ui/motion/reveal';
   <RichText doc={body} />
 </Reveal>
 
-<Reveal kind="mask">                       {/* photograph: opens upward, settles from 4% zoom */}
+<Reveal kind="mask">                       {/* photograph: opens upward, settles from 12% zoom */}
   <Photo src={src} alt={alt} className="gs-parallax" />  {/* optional drift, clipped by the frame */}
 </Reveal>
 
@@ -44,11 +44,11 @@ import { Reveal, Stagger } from '@greenscape/ui/motion/reveal';
 The brief suggested Motion for React. The project measured that path in Phase 12 and moved away from it, and the reasons still hold:
 
 - Motion writes its `initial` state (`opacity: 0`) into the server HTML. Content is then invisible until hydration, invisible with JavaScript off, and the LCP element waits for the bundle. A Motion `useScroll` parallax measured a **2.9 s LCP render delay** on mobile Lighthouse (`docs/lighthouse/`).
-- CSS scroll-driven animations run on the compositor with no JavaScript, can't hide server-rendered content when scripts fail, and need no client components on server-rendered CMS pages.
+- Reveals only ever hide content below the fold, and only after JavaScript is running: the server HTML is fully visible, the LCP element is never hidden, and with scripts off nothing is hidden at all. Web Animations run on the compositor and leave the elements' own CSS transitions (hover lifts) alone.
 - One system: Motion stays where it already is (admin, `SwapNumber`); GSAP is not installed and nothing here needs it.
 - Smooth scrolling stays native (`scroll-behavior: smooth` under `data-scroll-behavior`, `scroll-padding-top: 5rem` for the sticky header). Lenis would intercept the wheel and buys nothing here.
 
-Trade-off: reveals are scroll-linked (they progress with the scroll) rather than timed (a fixed 650 ms once triggered). Browsers without `animation-timeline` support show everything immediately and still.
+Reveals are timed (a 1 s slide-and-fade once triggered), not scroll-linked: the earlier scroll-linked version finished within the first few pixels of scrolling and read as no animation at all (2026-11-27). Parallax stays scroll-linked CSS; browsers without `animation-timeline` show those photos still.
 
 ## Page coverage
 
@@ -76,9 +76,9 @@ Trade-off: reveals are scroll-linked (they progress with the scroll) rather than
 
 `tests/e2e/scroll-animations.spec.ts` (Chromium):
 
-- At 1440, 1024, 768 and 390 px, every page above plus the first product: the first section renders; on pages taller than two screens a reveal waits hidden below the fold; every `.gs-parallax` sits in a clipping frame; scrolled down in half-screen steps with no horizontal overflow; at the bottom nothing is left hidden; scrolled back up, nothing on screen (even half below the fold) has faded; no page errors, console errors or hydration warnings. Screenshots at 1440 and 390 px are attached to the report.
+- At 1440, 1024, 768 and 390 px, every page above plus the first product: the first section renders; on pages taller than two screens a reveal waits hidden below the fold; every `.gs-parallax` sits in a clipping frame; scrolled down in half-screen steps with no horizontal overflow; at the bottom nothing is left hidden once the last reveals finish; scrolled back up, nothing on screen (even half below the fold) has faded; no page errors, console errors or hydration warnings. Screenshots at 1440 and 390 px are attached to the report.
 - Reduced motion: no reveal or parallax layer has opacity < 1, a transform or a translate.
-- JavaScript off: the home page's reveals still complete and the quote CTA is visible.
+- JavaScript off: nothing is hidden; the home page's last reveals and the quote CTA are visible.
 - The revealed quote CTA still navigates to `/quote`.
 
 Results (2026-11-12, `next dev` on the worktree, Chromium, one worker): all 7 tests pass (1440 px 7.8 min with cold compiles; 1024 + 768 px 4.3 min; 390 px 3.0 min). With three workers against the dev server, the image optimizer answered some requests with 504s, which the console check rightly flags; every animation assertion still passed. Run it with few workers against `next dev`, or against a production build as CI does.

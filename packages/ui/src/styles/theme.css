@@ -376,52 +376,20 @@
 }
 
 /*
- * Scroll reveal (packages/ui/src/motion/reveal.tsx), CSS only: each [data-reveal] animates against its own view
- * timeline. Already on screen at load = already at its end state (no LCP delay); below the fold = hidden until it
- * scrolls in. No scroll timelines (older browsers) or reduced motion: always visible.
- * Stagger: --i on siblings shifts the range a little; capped so a group never lags far behind.
- * [data-stagger="kind"] reveals each direct child the same way, staggered by column (no wrapper elements needed).
- * Directions name where the element travels: rise = up, down, left = in from the right, right = in from the left.
- * Once played, RevealLatch (reveal-latch.tsx) sets [data-revealed] and the animation is dropped, so scrolling back
- * up never fades seen content out again.
+ * Scroll reveal (packages/ui/src/motion/reveal.tsx, played by reveal-latch.tsx): content below the fold waits hidden
+ * ([data-pending]) and, when scrolled to, slides and fades into place once over ~0.9s (time-based, not tied to the
+ * scroll position), staggered across a row by --i. Content on screen at load is never hidden (no LCP delay).
+ * JavaScript off or reduced motion: nothing is ever hidden. Directions name where the element travels:
+ * rise = up, down, left = in from the right, right = in from the left; mask opens a photo from the top.
+ * The travel distances below are read by reveal-latch.tsx.
  */
-:root { --reveal-y: 20px; --reveal-x: 32px; }
-@media (max-width: 47.99rem) { :root { --reveal-y: 12px; --reveal-x: 16px; } } /* phones: shorter travel */
-@keyframes gs-reveal-rise { from { opacity: 0; transform: translateY(var(--reveal-y)); } }
-@keyframes gs-reveal-down { from { opacity: 0; transform: translateY(calc(var(--reveal-y) * -1)); } }
-@keyframes gs-reveal-left { from { opacity: 0; transform: translateX(var(--reveal-x)); } }
-@keyframes gs-reveal-right { from { opacity: 0; transform: translateX(calc(var(--reveal-x) * -1)); } }
-@keyframes gs-reveal-scale { from { opacity: 0; transform: scale(0.94); } }
-@keyframes gs-reveal-fade { from { opacity: 0; } }
-@keyframes gs-reveal-mask { from { opacity: 0.001; clip-path: inset(0 0 14% 0); } }
-@keyframes gs-reveal-settle { from { transform: scale(1.04); } }
+:root { --reveal-y: 48px; --reveal-x: 64px; }
+@media (max-width: 47.99rem) { :root { --reveal-y: 28px; --reveal-x: 32px; } } /* phones: shorter travel */
 [data-stagger] > :nth-child(4n + 2) { --i: 1; }
 [data-stagger] > :nth-child(4n + 3) { --i: 2; }
 [data-stagger] > :nth-child(4n + 4) { --i: 3; }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    [data-reveal],
-    [data-stagger] > * {
-      animation: gs-reveal-rise var(--ease-out) both;
-      animation-timeline: view();
-      animation-range: entry calc(min(var(--i, 0), 6) * 6%) entry calc(60% + min(var(--i, 0), 6) * 6%);
-    }
-    [data-reveal='down'], [data-stagger='down'] > * { animation-name: gs-reveal-down; }
-    [data-reveal='left'], [data-stagger='left'] > * { animation-name: gs-reveal-left; }
-    [data-reveal='right'], [data-stagger='right'] > * { animation-name: gs-reveal-right; }
-    [data-reveal='scale'], [data-stagger='scale'] > * { animation-name: gs-reveal-scale; }
-    [data-reveal='fade'], [data-stagger='fade'] > * { animation-name: gs-reveal-fade; }
-    [data-reveal='mask'] { animation-name: gs-reveal-mask; }
-    [data-reveal='mask'] > * {
-      animation: gs-reveal-settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 50%;
-    }
-    /* played: stay at the end state (which is the element's own style) for good */
-    [data-reveal][data-revealed],
-    [data-reveal='mask'][data-revealed] > *,
-    [data-stagger] > [data-revealed] { animation: none; }
-  }
+  [data-pending]:not([data-revealed]) { opacity: 0; }
 }
 
 /* Rendered CMS rich text (apps/web/components/rich-text.tsx). Measure 68ch, Prata subheads, signal-ruled lists. */
@@ -441,19 +409,21 @@
   .prose-gs blockquote { border-left: 1.5px solid var(--gs-signal); padding-left: 1em; font-family: var(--font-display); font-size: var(--text-xl); color: var(--gs-ink); }
 }
 
-/* CSS scroll-driven parallax (packages/ui/src/motion/parallax.tsx): ±6% while the frame crosses the viewport. */
+/* CSS scroll-driven parallax (packages/ui/src/motion/parallax.tsx): ±10% while the frame crosses the viewport. */
 @keyframes gs-parallax {
-  from { translate: 0 -6%; }
-  to { translate: 0 6%; }
+  from { translate: 0 -10%; }
+  to { translate: 0 10%; }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .gs-parallax {
-      scale: 1.13;
+      scale: 1.22;
       animation: gs-parallax linear both;
       animation-timeline: view();
       animation-range: cover;
     }
+    /* card photos: the hover zoom builds on the parallax scale (Tailwind's scale-[1.03] would shrink it and bare the edges) */
+    .group:hover .gs-parallax { scale: 1.26; }
   }
 }
 

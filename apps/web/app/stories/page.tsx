@@ -16,7 +16,7 @@ export default async function StoriesPage() {
       <section aria-label="Stories" className="container-page flex flex-col gap-16 pb-24 md:gap-24">
         {lead && (
           <article className="group relative grid items-center gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-12">
-            <Photo src={lead.cover.url} alt={lead.cover.alt} blurDataUrl={lead.cover.blurDataUrl} ratio="3 / 2" priority sizes="(min-width: 48rem) 55vw, 100vw" frameClassName="frame-shimmer" className="transition-transform duration-(--dur-long) ease-out group-hover:scale-[1.03]" />
+            <Photo src={lead.cover.url} alt={lead.cover.alt} blurDataUrl={lead.cover.blurDataUrl} ratio="3 / 2" priority sizes="(min-width: 48rem) 55vw, 100vw" frameClassName="frame-shimmer" className="transition-transform duration-(--dur-long) ease-out group-hover:scale-[1.03] gs-parallax" />
             <div className="flex flex-col gap-4">
               <p className="label">Latest story</p>
               <h2 className="text-3xl md:text-4xl">
