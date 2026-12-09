@@ -99,13 +99,6 @@
 @media not ((hover: hover) and (pointer: fine)) { .gs-cursor { display: none; } }
 @media (prefers-reduced-motion: reduce) { .gs-cursor { display: none; } }
 
-/* ─────────── Scrollbar: thin sage thumb on the second ground; green on hover where the browser allows it. ─────────── */
-html { scrollbar-width: thin; scrollbar-color: var(--gs-sage) var(--gs-paper-2); }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--gs-paper-2); }
-::-webkit-scrollbar-thumb { background: var(--gs-sage); border: 2px solid var(--gs-paper-2); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--gs-signal); }
-
 /* ─────────── Botanical accents (components/decorations). transform/opacity/translate only. ─────────── */
 .ba { position: absolute; z-index: -1; pointer-events: none; }
 .ba-art { display: block; transform: rotate(var(--r0, 0deg)); transform-origin: 50% 85%; }
