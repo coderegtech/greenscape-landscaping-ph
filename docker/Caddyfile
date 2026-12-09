@@ -1,0 +1,17 @@
+# Caddy obtains and renews TLS certificates for each host automatically.
+{$WEB_HOST} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+{$ADMIN_HOST} {
+	encode zstd gzip
+	reverse_proxy admin:3001
+}
+{$EMPLOYEE_HOST} {
+	encode zstd gzip
+	reverse_proxy employee:3002
+}
+# The API also serves the Socket.IO websocket; reverse_proxy upgrades it transparently.
+{$API_HOST} {
+	reverse_proxy api:4000
+}

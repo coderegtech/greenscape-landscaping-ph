@@ -1,18 +1,27 @@
-# Keep build contexts small and secret-free: no dependencies, build output, env files, keys, git history or test output.
+# Keep the build context small and secret-free.
 **/node_modules
 **/.next
 **/dist
-.git
+**/*.tsbuildinfo
+packages/database/src/generated
 .env
 .env.*
 !.env.example
-supabase/signing_keys.json
-supabase/.temp
+.git
+.claude
+.hallmark
+.playwright-mcp
+.vercel
+.local
+.idea
+.vscode
+graphify-out
+.pnpm-store
 **/*.pem
 **/*.key
+supabase/signing_keys.json
+supabase/.temp
 test-results
 playwright-report
+coverage
 docs
-gitleaks*.json
-semgrep*.json
-osv*.json
