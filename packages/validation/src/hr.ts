@@ -1,5 +1,5 @@
 // Attendance, leave and employee contracts. No pay, salary, allowance or government-ID fields exist here on purpose
-// (docs/audit/migration-risks.md R2): this system records time, it never computes pay.
+// (docs/audit/migration-risks.md R2): this module records time; pay is computed only in the payroll module, from daily rates.
 import { z } from 'zod';
 import { Email, PhPhone } from './primitives.ts';
 
