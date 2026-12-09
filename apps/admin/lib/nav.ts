@@ -57,6 +57,7 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
       { label: 'Employees', href: '/employees', permission: 'employees.read', ready: true, icon: 'employees' },
       { label: 'Attendance', href: '/attendance', permission: 'attendance.read', ready: true, icon: 'attendance', badge: 'corrections' },
       { label: 'Work schedules', href: '/employees/schedules', permission: 'employees.read', ready: true, icon: 'schedules' },
+      { label: 'Payroll', href: '/payroll', permission: 'payroll.read', ready: true, icon: 'payroll' },
       { label: 'Leave requests', href: '/leave', permission: 'leave.read', ready: true, icon: 'leave', badge: 'leave' },
       { label: 'Attendance report', href: '/reports/attendance', permission: 'reports.attendance', ready: true, icon: 'report' },
     ],

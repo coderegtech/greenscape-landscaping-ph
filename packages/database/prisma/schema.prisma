@@ -608,6 +608,8 @@ model Employee {
   leaveRequests       LeaveRequest[]
   leaveBalances       LeaveBalance[]
   projectCrew         ProjectCrew[]
+  payRates            PayRate[]
+  payslips            Payslip[]
   legacyId            String?              @unique
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
@@ -991,4 +993,77 @@ model ProjectCrew {
 
   @@id([projectId, employeeId])
   @@index([employeeId])
+}
+
+// ── payroll (semi-monthly, PH). Money in integer centavos. Pay data is sensitive (RA 10173): payroll.* only. ──
+enum PayrollStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  LOCKED
+}
+
+/// Daily rate history; the rate in effect on a period's last day applies to the whole period.
+model PayRate {
+  id                String   @id @default(uuid()) @db.Uuid
+  employeeId        String   @db.Uuid
+  employee          Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  effectiveFrom     DateTime @db.Date
+  dailyRateCentavos Int
+  createdAt         DateTime @default(now())
+
+  @@unique([employeeId, effectiveFrom])
+}
+
+/// Government deduction rules (sss | philhealth | pagibig | tax) as validated JSON, dated so rate changes keep history.
+model DeductionRule {
+  id            String   @id @default(uuid()) @db.Uuid
+  kind          String
+  effectiveFrom DateTime @db.Date
+  config        Json
+  updatedAt     DateTime @updatedAt
+
+  @@unique([kind, effectiveFrom])
+}
+
+model PayrollRun {
+  id            String        @id @default(uuid()) @db.Uuid
+  number        String        @unique
+  periodStart   DateTime      @unique @db.Date
+  periodEnd     DateTime      @db.Date
+  status        PayrollStatus @default(DRAFT)
+  computedAt    DateTime?
+  submittedById String?       @db.Uuid
+  submittedAt   DateTime?
+  decidedById   String?       @db.Uuid
+  decidedAt     DateTime?
+  decisionNote  String?
+  lockedAt      DateTime?
+  payslips      Payslip[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status])
+}
+
+model Payslip {
+  id                 String     @id @default(uuid()) @db.Uuid
+  runId              String     @db.Uuid
+  run                PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  employeeId         String     @db.Uuid
+  employee           Employee   @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  employeeName       String
+  dailyRateCentavos  Int
+  workedMinutes      Int
+  paidLeaveDays      Decimal    @db.Decimal(5, 2)
+  basicCentavos      Int
+  leavePayCentavos   Int
+  grossCentavos      Int
+  sssCentavos        Int
+  philhealthCentavos Int
+  pagibigCentavos    Int
+  taxCentavos        Int
+  netCentavos        Int
+
+  @@unique([runId, employeeId])
 }

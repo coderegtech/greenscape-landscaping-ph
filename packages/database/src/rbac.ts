@@ -55,6 +55,9 @@ export const PERMISSIONS = {
   'projects.read': 'View projects (landscaping jobs), their crews and budgets',
   'projects.manage': 'Create and edit projects, assign crews, create a project from an accepted quotation',
   'calendar.read': 'Open the company calendar (shows only the sources you may see)',
+  'payroll.read': 'View payroll runs, payslips, pay rates and deduction rules (sensitive pay data)',
+  'payroll.manage': 'Set pay rates and deduction rules, prepare, submit and lock payroll runs',
+  'payroll.approve': 'Approve or decline submitted payroll runs (not ones you submitted)',
 
   'profile.self': 'Manage own profile',
   'orders.self': 'View own orders',
@@ -81,7 +84,7 @@ export const ROLES = {
   inventory_staff: { name: 'Inventory Staff', grants: ['admin.access', 'products.read', 'inventory.read', 'inventory.adjust', 'orders.read', 'orders.fulfill', 'profile.self'] },
   hr_manager: {
     name: 'HR / Attendance Manager',
-    grants: ['admin.access', 'employees.*', 'attendance.read', 'attendance.manage', 'attendance.approve', 'leave.read', 'leave.approve', 'reports.attendance', 'approvals.read', 'projects.read', 'calendar.read', 'profile.self'],
+    grants: ['admin.access', 'employees.*', 'attendance.read', 'attendance.manage', 'attendance.approve', 'leave.read', 'leave.approve', 'reports.attendance', 'approvals.read', 'projects.read', 'calendar.read', 'payroll.read', 'payroll.manage', 'profile.self'],
   },
   employee: { name: 'Employee', grants: ['attendance.self', 'leave.self', 'profile.self'] },
   customer: { name: 'Customer', grants: ['profile.self', 'orders.self', 'quotations.self'] },
@@ -154,4 +157,5 @@ export const PERMISSION_GRID: GridRow[] = [
   { module: 'Attendance reports', view: 'reports.attendance' },
   { module: 'Projects', view: 'projects.read', update: 'projects.manage' },
   { module: 'Calendar', view: 'calendar.read' },
+  { module: 'Payroll', view: 'payroll.read', update: 'payroll.manage', other: ['payroll.approve'] },
 ];

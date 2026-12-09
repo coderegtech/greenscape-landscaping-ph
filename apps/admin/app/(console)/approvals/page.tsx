@@ -12,8 +12,8 @@ export const metadata: Metadata = { title: 'Approvals' };
 export const dynamic = 'force-dynamic';
 
 // Mirrors ApprovalItem in apps/api/src/modules/approvals/routes.ts.
-const Item = z.object({ kind: z.enum(['leave', 'correction', 'quotation']), id: z.string(), title: z.string(), detail: z.string(), submittedAt: z.string(), href: z.string() });
-const KIND = { leave: { label: 'Leave', tone: 'orange' }, correction: { label: 'Attendance', tone: 'blue' }, quotation: { label: 'Quotation', tone: 'purple' } } as const;
+const Item = z.object({ kind: z.enum(['leave', 'correction', 'quotation', 'payroll']), id: z.string(), title: z.string(), detail: z.string(), submittedAt: z.string(), href: z.string() });
+const KIND = { leave: { label: 'Leave', tone: 'orange' }, correction: { label: 'Attendance', tone: 'blue' }, quotation: { label: 'Quotation', tone: 'purple' }, payroll: { label: 'Payroll', tone: 'green' } } as const;
 
 export default async function ApprovalsPage() {
   const me = await getStaff();
@@ -39,7 +39,7 @@ export default async function ApprovalsPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState variant="notifications" title="All caught up">No leave, attendance corrections or quotations are waiting for you.</EmptyState>
+        <EmptyState variant="notifications" title="All caught up">No leave, attendance corrections, quotations or payroll are waiting for you.</EmptyState>
       )}
     </div>
   );

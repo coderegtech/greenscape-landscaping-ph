@@ -1,5 +1,5 @@
 // HR administration: employees, schedules, attendance board, approvals, corrections, leave, holidays, reports.
-// Never stores or computes pay. Every change by staff is audited; approvers cannot approve their own records.
+// Never stores or computes pay: payroll lives in modules/payroll (see docs/audit/migration-risks.md R2). Every change by staff is audited; approvers cannot approve their own records.
 import { Prisma } from '@greenscape/database';
 import {
   APPROVAL_LABELS, ApproveRecords, AssignSchedule, BalanceInput, DateRange, Decision, EMPLOYMENT_STATUSES, EmployeeInput,

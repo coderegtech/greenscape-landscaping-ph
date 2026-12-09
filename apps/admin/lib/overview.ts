@@ -15,6 +15,7 @@ export const Overview = z.object({
   attendance: z.object({ employees: z.number(), in: z.number(), late: z.number(), onLeave: z.number(), pendingCorrections: z.number() }).optional(),
   leave: z.object({ pending: z.number() }).optional(),
   signoff: z.object({ pending: z.number() }).optional(),
+  payroll: z.object({ pending: z.number() }).optional(),
   testimonials: z.object({ pending: z.number() }).optional(),
   content: z.object({ recent: z.array(z.object({ id: z.string(), action: z.string(), type: z.string(), record: z.string(), by: z.string().nullable(), at: z.string() })) }).optional(),
 });
@@ -36,5 +37,5 @@ export const badgesFrom = (o: Overview | null): NavBadges =>
     leave: o.leave?.pending,
     testimonials: o.testimonials?.pending,
     // shortcut: leave and corrections are counted by read permission, not approve; the built-in roles hold both.
-    approvals: sumOf(o.leave?.pending, o.attendance?.pendingCorrections, o.signoff?.pending),
+    approvals: sumOf(o.leave?.pending, o.attendance?.pendingCorrections, o.signoff?.pending, o.payroll?.pending),
   } : {};
