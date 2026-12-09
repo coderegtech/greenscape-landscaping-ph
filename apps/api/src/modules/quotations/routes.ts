@@ -149,7 +149,7 @@ export function quotationRoutes(deps: Deps) {
 
   r.get('/:id', requirePermission('quotations.read'), async (req, res) => {
     const { id } = IdParam.parse(req.params);
-    const q = await db.quotation.findUnique({ where: { id }, include: { attachments: { include: { media: true } }, notes: { orderBy: { createdAt: 'desc' } }, customer: { select: { id: true, userId: true } } } });
+    const q = await db.quotation.findUnique({ where: { id }, include: { attachments: { include: { media: true } }, notes: { orderBy: { createdAt: 'desc' } }, customer: { select: { id: true, userId: true } }, project: { select: { id: true, number: true } } } });
     if (!q) throw AppError.notFound('Quotation not found');
     const attachments = await Promise.all(
       q.attachments.map(async (a) => ({ id: a.media.id, mimeType: a.media.mimeType, sizeBytes: a.media.sizeBytes, url: await storage.signedUrl(BUCKET, a.media.path, 300) })),

@@ -217,3 +217,4 @@ export * from './admin.ts';
 export * from './account.ts';
 export * from './assistant.ts';
 export * from './notifications.ts';
+export * from './projects.ts';

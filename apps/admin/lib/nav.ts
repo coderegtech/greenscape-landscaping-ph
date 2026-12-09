@@ -31,6 +31,12 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
     ],
   },
   {
+    title: 'Operations',
+    items: [
+      { label: 'Client projects', href: '/projects', permission: 'projects.read', ready: true, icon: 'jobs' },
+    ],
+  },
+  {
     title: 'Content',
     items: [
       { label: 'Pages', href: '/cms/pages', permission: 'cms.read', ready: true, icon: 'pages' },

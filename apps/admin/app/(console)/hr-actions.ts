@@ -69,6 +69,7 @@ export async function decideCorrection(id: string, decision: 'APPROVED' | 'REJEC
   return attempt(async () => {
     const out = await api(`/v1/hr/corrections/${Id.parse(id)}/decision`, Any, json('POST', { decision, note }));
     revalidatePath('/attendance/corrections');
+    revalidatePath('/approvals');
     return out;
   });
 }
@@ -76,6 +77,7 @@ export async function decideLeave(id: string, decision: 'APPROVED' | 'REJECTED',
   return attempt(async () => {
     const out = await api(`/v1/hr/leave/${Id.parse(id)}/decision`, Any, json('POST', { decision, note }));
     revalidatePath('/leave');
+    revalidatePath('/approvals');
     return out;
   });
 }
