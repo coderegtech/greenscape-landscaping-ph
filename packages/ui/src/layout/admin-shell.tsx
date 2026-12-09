@@ -33,7 +33,7 @@ const matches = (href: string, path: string) => (href === '/' ? path === '/' : p
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
-    <Link href="/" className="flex h-10 items-center gap-3 px-2 text-ink no-underline">
+    <Link href="/" className={cn('flex h-10 items-center gap-3 px-2 text-ink no-underline', collapsed && 'justify-center px-0')}>
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-signal text-signal-ink"><LogoMark className="w-6" /></span>
       <span className={cn('flex min-w-0 flex-col leading-tight', collapsed && 'sr-only')}>
         <span className="truncate text-base font-bold">Greenscape</span>
@@ -47,11 +47,11 @@ function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNav
   // The longest matching link wins, so /employees/schedules does not also light up /employees.
   const active = groups.flatMap((g) => g.items).filter((i) => matches(i.href, path)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label="Admin" className="flex flex-col gap-5">
+    <nav aria-label="Admin" className={cn('flex flex-col', collapsed ? 'gap-2' : 'gap-5')}>
       {groups.map((g) => (
         <div key={g.title} role="group" aria-label={g.title}>
-          <p aria-hidden className={cn('px-3 pb-1 text-xs font-semibold text-muted', collapsed && 'mx-3 mb-2 h-px overflow-hidden bg-rule p-0 text-transparent')}>{g.title}</p>
-          <ul className="flex flex-col gap-0.5">
+          <p aria-hidden className={cn('px-3 pb-1 text-xs font-semibold text-muted', collapsed && 'mx-auto mb-2 h-px w-6 overflow-hidden bg-rule p-0 text-transparent')}>{g.title}</p>
+          <ul className={cn('flex flex-col', collapsed ? 'items-center gap-1' : 'gap-0.5')}>
             {g.items.map((it) => {
               const on = it.href === active;
               const link = (
@@ -61,17 +61,16 @@ function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNav
                   aria-current={on ? 'page' : undefined}
                   className={cn(
                     'relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-2 no-underline transition-colors duration-150 hover:bg-paper-2 hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink [&_svg]:size-[1.125rem] [&_svg]:shrink-0',
-                    collapsed && 'justify-center px-0',
+                    collapsed && 'size-10 justify-center rounded-xl px-0',
                   )}
                 >
-                  {on && <motion.span layoutId={`nav-active-${id}`} aria-hidden className="absolute inset-0 rounded-lg bg-paper-2 shadow-[inset_3px_0_0_var(--gs-signal)]" transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }} />}
+                  {on && <motion.span layoutId={`nav-active-${id}`} aria-hidden className={cn('absolute inset-0 rounded-lg bg-paper-2', collapsed ? 'rounded-xl ring-1 ring-signal/60' : 'shadow-[inset_3px_0_0_var(--gs-signal)]')} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }} />}
                   <span className="relative grid place-items-center" aria-hidden>
                     {it.icon}
-                    {collapsed && !!it.badge && <span className="absolute -top-1 -right-1 size-2 rounded-full bg-signal" />}
                   </span>
                   <span className={cn('relative min-w-0 flex-1 truncate', collapsed && 'sr-only')}>{it.label}</span>
                   {!!it.badge && (
-                    <span className={cn('tabular relative rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink', collapsed && 'sr-only')}>
+                    <span className={cn('tabular relative rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink', collapsed && 'absolute -top-1 -right-1 min-w-4 px-1 text-center text-[0.625rem] leading-4 ring-2 ring-paper')}>
                       {it.badge > 99 ? '99+' : it.badge}
                       <span className="sr-only"> waiting</span>
                     </span>
@@ -151,7 +150,7 @@ export function AdminShell({ groups, title, user, account, actions, children }: 
         {/* Width is the one layout property animated here: the content column has to follow the sidebar. */}
         <aside
           data-collapsed={collapsed || undefined}
-          className="band-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-x-clip overflow-y-auto p-3 transition-[width] duration-200 ease-(--ease-out) data-collapsed:w-[4.5rem] lg:flex"
+          className="band-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-x-clip overflow-y-auto p-3 transition-[width] duration-200 ease-(--ease-out) data-collapsed:w-16 data-collapsed:items-center data-collapsed:gap-4 data-collapsed:px-2 data-collapsed:[scrollbar-width:none] data-collapsed:[&::-webkit-scrollbar]:hidden lg:flex"
           data-testid="sidebar"
         >
           <Brand collapsed={collapsed} />

@@ -62,9 +62,14 @@ test('payroll: HR prepares and submits, an administrator approves in Approvals, 
 
   await as(page, 'pay-hr', ['hr_manager'], '/payroll');
   await fits(page);
-  await page.getByLabel('Any day in the pay period').fill(`${month}-10`);
-  await page.getByRole('button', { name: 'Start payroll' }).click();
-  await page.waitForURL(/\/payroll\/[0-9a-f-]{36}$/);
+  // The dev server can reload the page under load and reset the field, so confirm the date just before starting.
+  const day = page.getByLabel('Any day in the pay period');
+  await expect(async () => {
+    await day.fill(`${month}-10`);
+    await expect(day).toHaveValue(`${month}-10`, { timeout: 1_000 });
+    await page.getByRole('button', { name: 'Start payroll' }).click();
+    await page.waitForURL(/\/payroll\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  }).toPass({ timeout: 60_000 });
   const runUrl = page.url();
   const slip = page.getByTestId('payslips').getByRole('listitem').filter({ hasText: `Payroll ${tag}` });
   await expect(slip).toContainText('₱1,800.00'); // 3 days × ₱600
