@@ -23,7 +23,7 @@ const Run = z.object({
   })),
   missingRates: z.array(z.object({ id: z.string(), name: z.string() })),
 });
-const COLS = [['grossCentavos', 'Gross'], ['sssCentavos', 'SSS'], ['philhealthCentavos', 'PhilHealth'], ['pagibigCentavos', 'Pag-IBIG'], ['taxCentavos', 'Tax'], ['netCentavos', 'Net']] as const;
+const COLS = [['grossCentavos', 'Gross pay'], ['sssCentavos', 'SSS'], ['philhealthCentavos', 'PhilHealth'], ['pagibigCentavos', 'Pag-IBIG'], ['taxCentavos', 'Tax'], ['netCentavos', 'Take-home']] as const;
 
 export default async function PayrollRunPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await getStaff();
@@ -39,7 +39,7 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
   return (
     <div className="flex flex-col gap-6">
       <Link href="/payroll" className="text-sm">← All payroll</Link>
-      <PageHeader title={`Payroll ${run.number}`} description={`${day(run.periodStart)} to ${day(run.periodEnd)}${run.computedAt ? ` · computed ${when(run.computedAt)}` : ''}`}>
+      <PageHeader title={`Payroll ${run.number}`} description={`${day(run.periodStart)} to ${day(run.periodEnd)}${run.computedAt ? ` · last worked out ${when(run.computedAt)}` : ''}`}>
         <StatusPill tone={RUN_TONE[run.status]}>{PAYROLL_STATUSES[run.status]}</StatusPill>
       </PageHeader>
       {run.decisionNote && run.status === 'DRAFT' && <p role="status" className="tone-orange rounded-xl bg-(--tone-soft) px-4 py-3 text-sm text-(--tone-ink)">Declined by {run.decidedBy ?? 'an approver'}: {run.decisionNote}</p>}
@@ -52,11 +52,11 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
       {steps.length > 0 && <RunSteps id={run.id} steps={[...steps]} />}
       {run.missingRates.length > 0 && run.status === 'DRAFT' && (
         <p className="tone-orange rounded-xl bg-(--tone-soft) px-4 py-3 text-sm text-(--tone-ink)">
-          No daily rate for {run.missingRates.map((e) => e.name).join(', ')}. They are left out. <Link href="/payroll/rates">Set rates</Link>, then recompute.
+          No daily rate for {run.missingRates.map((e) => e.name).join(', ')}. They are left out. <Link href="/payroll/rates">Set rates</Link>, then recalculate.
         </p>
       )}
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[['Payslips', String(run.payslips.length)], ['Gross', peso(c2p(total('grossCentavos')))], ['Net', peso(c2p(total('netCentavos')))]].map(([k, v]) => (
+        {[['Payslips', String(run.payslips.length)], ['Gross pay', peso(c2p(total('grossCentavos')))], ['Take-home', peso(c2p(total('netCentavos')))]].map(([k, v]) => (
           <div key={k} className="flex flex-col gap-1 rounded-2xl border border-rule bg-paper-3 p-3"><dt className="text-xs text-muted">{k}</dt><dd className="tabular text-sm font-semibold">{v}</dd></div>
         ))}
       </dl>
@@ -67,7 +67,7 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
               <span className="font-semibold">{s.employeeName}</span>
               {issued && <a href={`/payroll/${run.id}/payslips/${s.employeeId}`} className="text-sm">Payslip PDF</a>}
             </span>
-            <span className="tabular text-xs text-muted">{peso(c2p(s.dailyRateCentavos))}/day · {(s.workedMinutes / 60).toFixed(1)} h worked{s.paidLeaveDays ? ` · ${s.paidLeaveDays} day${s.paidLeaveDays === 1 ? '' : 's'} paid leave` : ''}</span>
+            <span className="tabular text-xs text-muted">{peso(c2p(s.dailyRateCentavos))}/day · {(s.workedMinutes / 60).toFixed(1)} hours worked{s.paidLeaveDays ? ` · ${s.paidLeaveDays} day${s.paidLeaveDays === 1 ? '' : 's'} paid leave` : ''}</span>
             <dl className="tabular grid grid-cols-3 gap-x-4 gap-y-1 text-sm sm:grid-cols-6">
               {COLS.map(([k, label]) => <div key={k} className="flex flex-col"><dt className="text-xs text-muted">{label}</dt><dd className={k === 'netCentavos' ? 'font-semibold' : ''}>{peso(c2p(s[k]))}</dd></div>)}
             </dl>

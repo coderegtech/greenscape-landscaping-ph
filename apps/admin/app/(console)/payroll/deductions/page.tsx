@@ -15,10 +15,10 @@ export const dynamic = 'force-dynamic';
 
 const Rule = z.object({ kind: z.string(), effectiveFrom: z.string(), config: z.unknown(), updatedAt: z.string() });
 const HELP: Record<string, string> = {
-  sss: 'Employee share: rate × monthly salary credit (monthly pay rounded to mscStep, kept between mscMin and mscMax).',
-  philhealth: 'rate × monthly pay (kept between floor and ceiling) × employeeShare.',
-  pagibig: 'lowRate up to lowThreshold monthly pay, else rate, on at most cap.',
-  tax: 'Semi-monthly: base + (taxable − over) × rate, using the highest bracket below taxable pay.',
+  sss: 'A monthly amount, half taken each payday: the employee share of their salary credit, which is their pay rounded and kept between the lowest and highest credit.',
+  philhealth: 'A monthly amount, half taken each payday: the premium rate on pay (kept between the lowest and highest amount counted), times the part the employee pays.',
+  pagibig: 'A monthly amount, half taken each payday: the employee rate (or the low earner rate) on pay, counting pay up to the most pay counted.',
+  tax: 'Worked out per half-month pay after the other deductions. Find the highest row the pay is over: tax is its fixed tax, plus its percent of the pay above that row.',
 };
 
 export default async function DeductionsPage() {
@@ -28,7 +28,7 @@ export default async function DeductionsPage() {
   const today = manilaToday();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Payroll" description="Government deductions, as dated rules. Amounts are centavos (₱1 = 100) and monthly unless noted; rates are fractions (0.05 = 5%). Check them against the current SSS, PhilHealth, Pag-IBIG and BIR tables." />
+      <PageHeader title="Payroll" description="Government contributions and tax taken from each payslip. When SSS, PhilHealth, Pag-IBIG or the BIR publish new tables, enter the new figures with the date they start." />
       <nav aria-label="Payroll" className="flex flex-wrap gap-1 border-b border-rule">
         <Link href="/payroll" className={tabClass}>Runs</Link>
         <Link href="/payroll/rates" className={tabClass}>Daily rates</Link>
@@ -41,11 +41,9 @@ export default async function DeductionsPage() {
           return (
             <section key={k} aria-labelledby={`h-${k}`} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-rule bg-paper-3 p-4">
               <h3 id={`h-${k}`} className="font-semibold">{DEDUCTION_LABELS[k]}</h3>
-              <p className="text-xs text-muted">{HELP[k]}{current ? ` In effect since ${day(current.effectiveFrom)}.` : ' Not set: payroll cannot run.'}</p>
-              {can(me, 'payroll.manage')
-                ? <DeductionEditor kind={k} label={DEDUCTION_LABELS[k]} config={current?.config ?? {}} today={today} />
-                : <pre className="overflow-x-auto rounded-lg bg-paper-2 p-3 text-xs">{JSON.stringify(current?.config, null, 2)}</pre>}
-              {history.length > 1 && <p className="text-xs text-muted">Other dates: {history.filter((r) => r !== current).map((r) => day(r.effectiveFrom)).join(', ')}</p>}
+              <p className="text-xs text-muted">{HELP[k]}</p>
+              <DeductionEditor kind={k} label={DEDUCTION_LABELS[k]} config={current?.config ?? {}} today={today} since={current && day(current.effectiveFrom)} readOnly={!can(me, 'payroll.manage')} />
+              {history.length > 1 && <p className="text-xs text-muted">Also saved for: {history.filter((r) => r !== current).map((r) => day(r.effectiveFrom)).join(', ')}</p>}
             </section>
           );
         })}
