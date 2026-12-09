@@ -104,6 +104,7 @@ export function adminRoutes(deps: Deps) {
       const c = Object.fromEntries(groups.map((g) => [g.status, g._count]));
       out.attendance = { employees, in: (c.OPEN ?? 0) + (c.PRESENT ?? 0) + (c.LATE ?? 0), late: c.LATE ?? 0, onLeave: c.ON_LEAVE ?? 0, pendingCorrections: corrections };
     })());
+    if (allowed(res, 'quotations.approve')) jobs.push(db.quotation.count({ where: { status: 'AWAITING_SIGNOFF' } }).then((n) => { out.signoff = { pending: n }; }));
     if (allowed(res, 'leave.read')) jobs.push(db.leaveRequest.count({ where: { status: 'PENDING' } }).then((n) => { out.leave = { pending: n }; }));
     if (allowed(res, 'testimonials.moderate')) jobs.push(mongo.db.collection(collections.testimonials).countDocuments({ status: 'pending' }).then((n) => { out.testimonials = { pending: n }; }));
     // Latest content changes, from the audit trail (no document bodies: just what changed, by whom, when).

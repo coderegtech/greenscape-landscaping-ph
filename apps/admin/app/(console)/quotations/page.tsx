@@ -1,7 +1,7 @@
 import { api } from '@greenscape/auth/api';
 import { Badge } from '@greenscape/ui/components/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@greenscape/ui/components/table';
-import { QUOTATION_STATUSES, QUOTATION_STATUS_LABELS, QUOTE_SERVICES, z } from '@greenscape/validation';
+import { QUOTATION_STATUSES, QUOTATION_STAFF_LABELS, QUOTE_SERVICES, z } from '@greenscape/validation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -42,7 +42,7 @@ export default async function QuotationsPage({ searchParams }: { searchParams: P
         <Link href={link({ status: undefined, page: undefined })} className={tabClass} aria-current={!status ? 'page' : undefined}>Open</Link>
         {QUOTATION_STATUSES.map((s) => (
           <Link key={s} href={link({ status: s, page: undefined })} className={tabClass} aria-current={status === s ? 'page' : undefined}>
-            {QUOTATION_STATUS_LABELS[s]} <span className="tabular text-xs text-muted">{data.counts[s] ?? 0}</span>
+            {QUOTATION_STAFF_LABELS[s]} <span className="tabular text-xs text-muted">{data.counts[s] ?? 0}</span>
           </Link>
         ))}
       </nav>
@@ -72,14 +72,14 @@ export default async function QuotationsPage({ searchParams }: { searchParams: P
                 <TableCell className="max-w-48 truncate">{q.projectLocation ?? ''}</TableCell>
                 <TableCell className="tabular whitespace-nowrap">{fmt(q.submittedAt)}</TableCell>
                 <TableCell>
-                  <Badge variant={q.status === 'NEW' ? 'signal' : 'outline'}>{QUOTATION_STATUS_LABELS[q.status]}</Badge>
+                  <Badge variant={q.status === 'NEW' ? 'signal' : 'outline'}>{QUOTATION_STAFF_LABELS[q.status]}</Badge>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       ) : (
-        <p className="text-base text-ink-2">No quotation requests {status ? `marked “${QUOTATION_STATUS_LABELS[status]}”` : 'open'}{sp.q ? ` matching “${sp.q}”` : ''}.</p>
+        <p className="text-base text-ink-2">No quotation requests {status ? `marked “${QUOTATION_STAFF_LABELS[status]}”` : 'open'}{sp.q ? ` matching “${sp.q}”` : ''}.</p>
       )}
       {pages > 1 && (
         <nav aria-label="Pages" className="flex items-center gap-3 text-sm">

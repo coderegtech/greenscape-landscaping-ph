@@ -444,6 +444,8 @@ model Quotation {
   details         String
   status          QuotationStatus       @default(NEW)
   assignedToId    String?               @db.Uuid
+  /// Who sent it for sign-off: they may not approve it themselves.
+  signoffById     String?               @db.Uuid
   attachments     QuotationAttachment[]
   notes           QuotationNote[]
   legacyId        String?               @unique
@@ -458,6 +460,7 @@ enum QuotationStatus {
   NEW
   CONTACTED
   SITE_VISIT
+  AWAITING_SIGNOFF
   QUOTED
   WON
   LOST

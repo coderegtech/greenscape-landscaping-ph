@@ -173,16 +173,19 @@ export const QuoteRequest = QuoteStepServices.merge(QuoteStepProject).merge(Quot
 export type QuoteRequest = z.infer<typeof QuoteRequest>;
 export type QuoteRequestInput = z.input<typeof QuoteRequest>;
 
-export const QUOTATION_STATUSES = ['NEW', 'CONTACTED', 'SITE_VISIT', 'QUOTED', 'WON', 'LOST', 'ARCHIVED'] as const;
+export const QUOTATION_STATUSES = ['NEW', 'CONTACTED', 'SITE_VISIT', 'AWAITING_SIGNOFF', 'QUOTED', 'WON', 'LOST', 'ARCHIVED'] as const;
 export const QUOTATION_STATUS_LABELS: Record<(typeof QUOTATION_STATUSES)[number], string> = {
   NEW: 'Received',
   CONTACTED: 'We have contacted you',
   SITE_VISIT: 'Site visit scheduled',
+  AWAITING_SIGNOFF: 'Preparing your quote',
   QUOTED: 'Quote sent',
   WON: 'Accepted',
   LOST: 'Closed',
   ARCHIVED: 'Closed',
 };
+/** Admin wording: the customer never sees the internal sign-off step by name. */
+export const QUOTATION_STAFF_LABELS = { ...QUOTATION_STATUS_LABELS, AWAITING_SIGNOFF: 'Awaiting sign-off' };
 export const QuoteReceipt = z.object({ number: z.string(), status: z.enum(QUOTATION_STATUSES), submittedAt: z.string() });
 export const MyQuotation = QuoteReceipt.extend({ services: z.array(z.string()), projectLocation: z.string().nullable() });
 export const QuotationListQuery = PageQuery.extend({ status: z.enum(QUOTATION_STATUSES).optional(), q: z.string().trim().max(100).optional() });
