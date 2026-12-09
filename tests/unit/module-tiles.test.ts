@@ -1,11 +1,11 @@
 import { ROLES, expandGrants } from '@greenscape/database/rbac';
 import type { MeResponse } from '@greenscape/validation';
 import { describe, expect, it } from 'vitest';
-import { tilesFor } from '../../apps/admin/lib/executive';
+import { tilesFor } from '../../apps/admin/lib/modules';
 
 const as = (role: keyof typeof ROLES) => ({ permissions: expandGrants(ROLES[role]) }) as unknown as MeResponse;
 
-describe('executive dashboard tiles', () => {
+describe('dashboard module tiles', () => {
   it('shows only shipped modules the role may open', () => {
     expect(tilesFor(as('hr_manager')).map((t) => t.label)).toEqual(['Employees', 'Projects', 'Workload', 'Attendance', 'Payroll', 'Calendar', 'Approvals']);
     expect(tilesFor(as('inventory_staff')).map((t) => t.label)).toEqual(['Inventory']);

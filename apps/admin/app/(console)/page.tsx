@@ -1,16 +1,18 @@
 import { api } from '@greenscape/auth/api';
 import { EmptyState, PageHeader, Panel, StatCard, StatusPill, type StatProps, type Tone } from '@greenscape/ui/layout/dashboard';
-import { HealthResponse, z } from '@greenscape/validation';
+import { HealthResponse, PAYROLL_STATUSES, z } from '@greenscape/validation';
 import {
-  Activity, Banknote, CalendarCheck, CalendarDays, CircleCheck, CircleX, ClipboardCheck, Clock, Eye, FilePen, Inbox, MessageSquare, PackageCheck, ReceiptText,
+  Activity, Banknote, Building2, CalendarCheck, CalendarDays, CircleCheck, CircleX, ClipboardCheck, Clock, Eye, FilePen, Inbox, MessageSquare, PackageCheck, ReceiptText,
   ShoppingBag, Star, TrendingUp, Users, Warehouse,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ModuleGrid } from '@/components/module-grid';
 import { DailyBars, SalesChart, short } from '@/components/sales-chart';
 import { peso, when } from '@/lib/format';
-import { getOverview, type Overview } from '@/lib/overview';
+import { tilesFor } from '@/lib/modules';
+import { badgesFrom, getOverview, type Overview } from '@/lib/overview';
 import { can, getStaff } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Dashboard' };
@@ -68,6 +70,8 @@ export default async function AdminHome() {
     o.quotations && { key: 'quotes', icon: <ReceiptText />, tone: 'blue' as const, label: 'New quote requests', count: o.quotations.new, href: '/quotations?status=NEW' },
     o.messages && { key: 'msgs', icon: <MessageSquare />, tone: 'blue' as const, label: 'Unanswered messages', count: o.messages.unreadConversations + o.messages.newInquiries, href: '/messages' },
     o.testimonials && { key: 'testi', icon: <Star />, tone: 'purple' as const, label: 'Feedback to moderate', count: o.testimonials.pending, href: '/cms/testimonials' },
+    o.signoff && { key: 'signoff', icon: <ReceiptText />, tone: 'purple' as const, label: 'Quotations to sign off', count: o.signoff.pending, href: '/approvals' },
+    o.payroll && { key: 'payroll', icon: <Banknote />, tone: 'orange' as const, label: 'Payroll to approve', count: o.payroll.pending, href: '/approvals' },
     o.orders && { key: 'pay', icon: <Clock />, tone: 'gray' as const, label: 'Orders waiting for payment', count: o.orders.awaitingPayment, href: '/orders?status=PENDING_PAYMENT' },
   ].filter((w): w is Exclude<typeof w, undefined | false> => !!w && w.count > 0);
   const attention = waiting.reduce((sum, w) => sum + w.count, 0) + (o.orders?.toFulfil ?? 0) + (o.inventory?.lowStock ?? 0);
@@ -83,9 +87,12 @@ export default async function AdminHome() {
     o.attendance && { testId: 'tile-attendance', label: 'In today', tone: 'green', icon: <Users />, count: { value: o.attendance.in, suffix: ` of ${n(o.attendance.employees)}` }, note: `${n(o.attendance.late)} late, ${n(o.attendance.onLeave)} on leave`, href: '/attendance' },
     o.attendance && o.attendance.pendingCorrections > 0 && { testId: 'tile-corrections', label: 'Corrections to review', tone: 'orange', icon: <ClipboardCheck />, count: { value: o.attendance.pendingCorrections }, note: 'Sent by employees', href: '/attendance/corrections' },
     o.leave && { testId: 'tile-leave', label: 'Leave to review', tone: o.leave.pending ? 'orange' : 'green', icon: <CalendarDays />, count: { value: o.leave.pending }, note: o.leave.pending ? 'Waiting for a decision' : 'Nothing waiting', href: '/leave' },
+    o.projects && { testId: 'tile-projects', label: 'Active projects', tone: o.projects.overBudget ? 'orange' : 'green', icon: <Building2 />, count: { value: o.projects.active }, note: o.projects.overBudget ? `${plural(o.projects.overBudget, 'project')} over budget` : `${n(o.projects.planned)} planned, ${n(o.projects.onHold)} on hold`, href: '/projects' },
+    o.payrollRuns?.latest && { testId: 'tile-payroll', label: 'Latest payroll', tone: o.payrollRuns.latest.status === 'SUBMITTED' ? 'orange' : o.payrollRuns.latest.status === 'DRAFT' ? 'gray' : 'green', icon: <Banknote />, value: o.payrollRuns.latest.number, note: PAYROLL_STATUSES[o.payrollRuns.latest.status], href: `/payroll/${o.payrollRuns.latest.id}` },
     o.testimonials && { testId: 'tile-testimonials', label: 'Feedback to moderate', tone: 'purple', icon: <Star />, count: { value: o.testimonials.pending }, note: 'Customer reviews before they go public', href: '/cms/testimonials' },
   ];
   const tiles = stats.filter((s): s is StatProps => !!s);
+  const modules = me ? tilesFor(me, badgesFrom(ov)) : [];
 
   // Attendance split: `in` includes late arrivals; whoever is neither in nor on leave has not clocked in.
   const att = o.attendance && [
@@ -104,6 +111,12 @@ export default async function AdminHome() {
         {date && <StatusPill tone="green" icon={<CalendarCheck aria-hidden />} className="px-3 py-1.5 text-sm">{date}</StatusPill>}
       </PageHeader>
       {failed && <p role="alert" className="tone-red rounded-xl bg-(--tone-soft) px-4 py-3 text-sm font-medium text-(--tone-ink)">The figures could not be loaded. Reload the page; if it keeps happening, check System status below.</p>}
+      {modules.length > 0 && (
+        <section aria-labelledby="modules-h" className="flex flex-col gap-3">
+          <h3 id="modules-h" className="sr-only">Modules</h3>
+          <ModuleGrid tiles={modules} />
+        </section>
+      )}
       {tiles.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Key figures">
           {tiles.map((t, i) => <StatCard key={t.testId} {...t} index={i} />)}

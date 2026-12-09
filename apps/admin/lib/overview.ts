@@ -16,6 +16,8 @@ export const Overview = z.object({
   leave: z.object({ pending: z.number() }).optional(),
   signoff: z.object({ pending: z.number() }).optional(),
   payroll: z.object({ pending: z.number() }).optional(),
+  projects: z.object({ active: z.number(), planned: z.number(), onHold: z.number(), overBudget: z.number() }).optional(),
+  payrollRuns: z.object({ latest: z.object({ id: z.string(), number: z.string(), status: z.enum(['DRAFT', 'SUBMITTED', 'APPROVED', 'LOCKED']) }).nullable() }).optional(),
   testimonials: z.object({ pending: z.number() }).optional(),
   content: z.object({ recent: z.array(z.object({ id: z.string(), action: z.string(), type: z.string(), record: z.string(), by: z.string().nullable(), at: z.string() })) }).optional(),
 });
