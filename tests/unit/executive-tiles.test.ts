@@ -7,7 +7,7 @@ const as = (role: keyof typeof ROLES) => ({ permissions: expandGrants(ROLES[role
 
 describe('executive dashboard tiles', () => {
   it('shows only shipped modules the role may open', () => {
-    expect(tilesFor(as('hr_manager')).map((t) => t.label)).toEqual(['Employees', 'Projects', 'Attendance', 'Calendar', 'Approvals']);
+    expect(tilesFor(as('hr_manager')).map((t) => t.label)).toEqual(['Employees', 'Projects', 'Workload', 'Attendance', 'Calendar', 'Approvals']);
     expect(tilesFor(as('inventory_staff')).map((t) => t.label)).toEqual(['Inventory']);
     expect(tilesFor(as('content_manager'))).toEqual([]);
   });

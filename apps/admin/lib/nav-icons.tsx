@@ -11,7 +11,7 @@ const ICONS: Record<string, LucideIcon> = {
   orders: ShoppingBag, products: Package, inventory: Warehouse, customers: Users, quotations: ReceiptText, messages: MessageSquare, sales: TrendingUp,
   pages: FileText, services: Sprout, projects: FolderOpen, stories: Newspaper, gallery: Images, testimonials: Star, faqs: CircleHelp, site: Globe,
   employees: UserRound, attendance: CalendarCheck, schedules: CalendarClock, leave: CalendarDays, report: FileBarChart,
-  users: UserCog, roles: ShieldCheck, system: Activity, settings: Settings, audit: ScrollText, assistant: Bot, knowledge: BookOpen, chats: MessagesSquare, executive: LayoutGrid, approvals: ClipboardCheck, jobs: Building2, calendar: Calendar,
+  users: UserCog, roles: ShieldCheck, system: Activity, settings: Settings, audit: ScrollText, assistant: Bot, knowledge: BookOpen, chats: MessagesSquare, executive: LayoutGrid, approvals: ClipboardCheck, jobs: Building2, calendar: Calendar, workload: ClipboardList,
 };
 
 export const iconFor = (name: string) => ICONS[name] ?? ClipboardList;

@@ -35,6 +35,7 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
     items: [
       { label: 'Client projects', href: '/projects', permission: 'projects.read', ready: true, icon: 'jobs' },
       { label: 'Calendar', href: '/calendar', permission: 'calendar.read', ready: true, icon: 'calendar' },
+      { label: 'Workload', href: '/workload', permission: 'employees.read', ready: true, icon: 'workload' },
     ],
   },
   {
