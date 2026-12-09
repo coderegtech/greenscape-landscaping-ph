@@ -1067,3 +1067,24 @@ model Payslip {
 
   @@unique([runId, employeeId])
 }
+
+// ── Finance: manual income and expenses. Sales and payroll come from their own tables. Money in centavos. ──
+enum FinanceKind {
+  INCOME
+  EXPENSE
+}
+
+model FinanceEntry {
+  id             String      @id @default(uuid()) @db.Uuid
+  kind           FinanceKind
+  date           DateTime    @db.Date
+  category       String
+  description    String
+  amountCentavos Int
+  receiptId      String?     @unique @db.Uuid // MediaAsset in the private-docs bucket
+  createdById    String      @db.Uuid
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([date])
+}
