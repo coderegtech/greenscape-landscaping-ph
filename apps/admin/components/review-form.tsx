@@ -2,12 +2,10 @@
 import { Button } from '@greenscape/ui/components/button';
 import { toast } from '@greenscape/ui/components/sonner';
 import { RATING_LABELS } from '@greenscape/validation';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { saveReview } from '@/app/(console)/performance/actions';
 
 export function ReviewForm({ employeeId, quarter, initial }: { employeeId: string; quarter: string; initial: { rating: number; notes: string } | null }) {
-  const router = useRouter();
   const [rating, setRating] = useState(initial?.rating ?? 0);
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -28,7 +26,6 @@ export function ReviewForm({ employeeId, quarter, initial }: { employeeId: strin
         }
         setErrors({});
         toast.success('Review saved');
-        router.refresh();
       }}
     >
       <fieldset className="flex flex-col gap-2">

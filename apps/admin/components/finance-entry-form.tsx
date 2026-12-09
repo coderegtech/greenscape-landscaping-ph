@@ -2,7 +2,6 @@
 import { Button } from '@greenscape/ui/components/button';
 import { toast } from '@greenscape/ui/components/sonner';
 import { FINANCE_CATEGORIES, FINANCE_KINDS } from '@greenscape/validation';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { deleteEntry, reserveReceipt, saveEntry } from '@/app/(console)/finance/actions';
 
@@ -12,7 +11,6 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 const MAX = 10 * 1024 * 1024;
 
 export function FinanceEntryForm({ initial }: { initial: EntryData }) {
-  const router = useRouter();
   const [f, setF] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
   const [dropReceipt, setDropReceipt] = useState(false);
@@ -43,7 +41,6 @@ export function FinanceEntryForm({ initial }: { initial: EntryData }) {
     }
     setErrors({}); setFile(null); setDropReceipt(false);
     toast.success('Saved');
-    router.refresh();
   };
   const remove = async () => {
     if (!f.id || !window.confirm('Delete this entry? This cannot be undone.')) return;

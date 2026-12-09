@@ -1,7 +1,6 @@
 'use client';
 import { Button } from '@greenscape/ui/components/button';
 import { toast } from '@greenscape/ui/components/sonner';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { setDeduction, setRate } from '@/app/(console)/payroll/actions';
 
@@ -9,7 +8,6 @@ const input = 'h-10 w-full border border-rule-strong bg-paper-3 px-3 text-sm tex
 
 /** Daily rate from a date. Typed in pesos; the API stores centavos. */
 export function RateEditor({ employeeId, name, rate, today }: { employeeId: string; name: string; rate: string; today: string }) {
-  const router = useRouter();
   const [f, setF] = useState({ rate, from: today });
   const [busy, setBusy] = useState(false);
   return (
@@ -22,7 +20,6 @@ export function RateEditor({ employeeId, name, rate, today }: { employeeId: stri
         setBusy(false);
         if (!res.ok) return void toast.error(res.status === 400 ? 'Enter a daily rate in pesos and a date' : res.error);
         toast.success(`Rate saved for ${name}`);
-        router.refresh();
       }}
     >
       <label className="flex w-32 flex-col gap-1 text-xs font-medium">Daily rate (₱)
@@ -38,7 +35,6 @@ export function RateEditor({ employeeId, name, rate, today }: { employeeId: stri
 
 /** One deduction rule as JSON, validated by the API against its schema. */
 export function DeductionEditor({ kind, label, config, today }: { kind: string; label: string; config: unknown; today: string }) {
-  const router = useRouter();
   const [text, setText] = useState(JSON.stringify(config, null, 2));
   const [from, setFrom] = useState(today);
   const [errors, setErrors] = useState<string[]>([]);
@@ -59,7 +55,6 @@ export function DeductionEditor({ kind, label, config, today }: { kind: string; 
         }
         setErrors([]);
         toast.success(`${label} rule saved from ${from}`);
-        router.refresh();
       }}
     >
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, text.split('\n').length + 1)} spellCheck={false} className="border border-rule-strong bg-paper-3 p-3 font-mono text-xs" aria-label={`${label} rule`} />

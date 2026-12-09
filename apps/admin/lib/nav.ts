@@ -26,6 +26,7 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
       { label: 'Payroll', href: '/payroll', permission: 'payroll.read', ready: true, icon: 'payroll' },
       { label: 'Finance', href: '/finance', permission: 'finance.read', ready: true, icon: 'finance' },
       { label: 'Performance', href: '/performance', permission: 'performance.read', ready: true, icon: 'performance' },
+      { label: 'Reports', href: '/reports', permission: 'reports.read', ready: true, icon: 'report' },
     ],
   },
   {
