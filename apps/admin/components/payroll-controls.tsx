@@ -1,7 +1,6 @@
 'use client';
 import { Button } from '@greenscape/ui/components/button';
 import { toast } from '@greenscape/ui/components/sonner';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { runStep, startRun } from '@/app/(console)/payroll/actions';
 
@@ -33,7 +32,6 @@ const DONE = { compute: 'Recomputed', submit: 'Sent for approval', lock: 'Locked
 const CONFIRM = { compute: null, submit: 'Send this payroll for approval? It cannot be changed while it waits.', lock: 'Lock this payroll? Locked payroll is final and cannot be changed.' } as const;
 
 export function RunSteps({ id, steps }: { id: string; steps: (keyof typeof LABEL)[] }) {
-  const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const go = async (step: keyof typeof LABEL) => {
     if (CONFIRM[step] && !window.confirm(CONFIRM[step])) return;
@@ -42,7 +40,6 @@ export function RunSteps({ id, steps }: { id: string; steps: (keyof typeof LABEL
     setBusy(null);
     if (!res.ok) return void toast.error(res.error);
     toast.success(DONE[step]);
-    router.refresh();
   };
   return (
     <div className="flex flex-wrap gap-2">

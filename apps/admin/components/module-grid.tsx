@@ -2,23 +2,23 @@ import Link from 'next/link';
 import type { tilesFor } from '@/lib/modules';
 import { iconFor } from '@/lib/nav-icons';
 
-/** The business modules as icon tiles with what is waiting behind each: 3 across on phones, up to 6 on wide screens. */
+/** The business modules as small icon-and-label links, with what is waiting behind each. */
 export function ModuleGrid({ tiles }: { tiles: ReturnType<typeof tilesFor> }) {
   return (
-    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6" data-testid="module-tiles">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2" data-testid="module-tiles">
       {tiles.map((t) => {
         const Icon = iconFor(t.icon);
         return (
           <li key={t.href}>
             <Link
               href={t.href}
-              className="press relative flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-2xl border border-rule bg-paper-3 p-2 text-center text-sm font-medium text-ink no-underline hover:bg-paper-2 sm:text-base"
+              className="press flex min-h-11 items-center gap-2 rounded-xl border border-rule bg-paper-3 px-3 py-2 text-sm font-medium text-ink no-underline hover:bg-paper-2"
               data-testid={`module-${t.label.toLowerCase()}`}
             >
-              <Icon aria-hidden className="tone-green size-7 text-(--tone-ink)" strokeWidth={1.75} />
-              <span className="max-w-full truncate">{t.label}</span>
+              <Icon aria-hidden className="tone-green size-4 shrink-0 text-(--tone-ink)" strokeWidth={2} />
+              <span className="min-w-0 flex-1 truncate">{t.label}</span>
               {!!t.badge && (
-                <span className="tabular absolute top-2 right-2 rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink">
+                <span className="tabular shrink-0 rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink">
                   {t.badge > 99 ? '99+' : t.badge}
                   <span className="sr-only"> waiting</span>
                 </span>

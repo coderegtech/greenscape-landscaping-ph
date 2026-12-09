@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaClient } from '@greenscape/database';
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, signIn } from '../helpers';
+import { ADMIN, hydrated, signIn } from '../helpers';
 import { userWithRoles, type RoleKey } from '../fixtures/test-users';
 
 // The executive modules in the admin: dashboard tiles and menu, Approvals, Payroll, Client projects, Finance, Calendar
@@ -18,6 +18,7 @@ async function as(page: Page, label: string, roles: RoleKey[], path: string) {
   await page.goto(`${ADMIN}/login?next=${encodeURIComponent(path)}`);
   await signIn(page, u.email);
   await page.waitForURL((url) => url.pathname === path.split('?')[0]);
+  await hydrated(page); // typing before React takes over is lost when it does
   return u;
 }
 async function fits(page: Page) {
@@ -39,7 +40,7 @@ test.afterAll(async () => {
 test('the dashboard shows the modules each role may open; the old executive page is gone', async ({ page, isMobile }) => {
   await as(page, 'tiles-hr', ['hr_manager'], '/');
   const tiles = page.getByTestId('module-tiles').getByRole('link');
-  await expect(tiles).toHaveText(['Employees', 'Projects', 'Workload', 'Attendance', 'Payroll', 'Calendar', 'Approvals', 'Performance'].map((l) => new RegExp(`^${l}`)));
+  await expect(tiles).toHaveText(['Employees', 'Projects', 'Workload', 'Attendance', 'Payroll', 'Calendar', 'Approvals', 'Performance', 'Reports'].map((l) => new RegExp(`^${l}`)));
   await fits(page);
   if (!isMobile) await expect(page.getByText('Executive', { exact: true })).toBeVisible(); // menu group (in a drawer on phones)
   expect((await page.goto(`${ADMIN}/executive`))?.status()).toBe(404);
@@ -61,9 +62,14 @@ test('payroll: HR prepares and submits, an administrator approves in Approvals, 
 
   await as(page, 'pay-hr', ['hr_manager'], '/payroll');
   await fits(page);
-  await page.getByLabel('Any day in the pay period').fill(`${month}-10`);
-  await page.getByRole('button', { name: 'Start payroll' }).click();
-  await page.waitForURL(/\/payroll\/[0-9a-f-]{36}$/);
+  // The dev server can reload the page under load and reset the field, so confirm the date just before starting.
+  const day = page.getByLabel('Any day in the pay period');
+  await expect(async () => {
+    await day.fill(`${month}-10`);
+    await expect(day).toHaveValue(`${month}-10`, { timeout: 1_000 });
+    await page.getByRole('button', { name: 'Start payroll' }).click();
+    await page.waitForURL(/\/payroll\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  }).toPass({ timeout: 60_000 });
   const runUrl = page.url();
   const slip = page.getByTestId('payslips').getByRole('listitem').filter({ hasText: `Payroll ${tag}` });
   await expect(slip).toContainText('₱1,800.00'); // 3 days × ₱600
@@ -180,4 +186,22 @@ test('performance: KPIs per quarter, and HR writes then updates a review', async
   await expect(page.getByTestId('current-review').getByRole('img', { name: /^5 of 5/ })).toBeVisible();
   await fits(page);
   expect((await db.performanceReview.findFirstOrThrow({ where: { employeeId: emp.id } })).rating).toBe(5);
+});
+
+test('reports hub: each role sees only its reports, and every card opens', async ({ page }) => {
+  await as(page, 'rep-shop', ['ecommerce_manager'], '/reports');
+  await expect(page.getByRole('main').getByRole('link')).toHaveText(['Sales', 'Client projects', 'Website analytics']);
+  await fits(page);
+
+  await as(page, 'rep-hr', ['hr_manager'], '/reports');
+  const links = page.getByRole('main').getByRole('link');
+  await expect(links).toHaveText(['Payroll', 'Attendance', 'Performance', 'Workload', 'Client projects']);
+  await fits(page);
+  for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
+    const res = await page.goto(`${ADMIN}${href}`);
+    expect(res?.status(), href).toBe(200);
+    await expect(page, href).toHaveURL(`${ADMIN}${href}`); // not bounced back to the dashboard
+  }
+
+  // Roles without reports.read are sent back to the dashboard: covered for every role by permissions.spec.ts.
 });

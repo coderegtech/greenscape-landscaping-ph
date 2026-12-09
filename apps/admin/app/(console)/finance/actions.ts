@@ -2,7 +2,7 @@
 // Calls the API with the staff member's own token; the API checks finance.manage and audits every write.
 import { api, attempt } from '@greenscape/auth/api';
 import { z } from '@greenscape/validation';
-import { revalidatePath } from 'next/cache';
+import { refresh, revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 const Id = z.string().uuid();
@@ -15,7 +15,7 @@ export async function reserveReceipt(contentType: string, size: number) {
 export async function saveEntry(id: string | null, input: unknown) {
   const res = await attempt(async () => {
     const out = await api(id ? `/v1/finance/entries/${Id.parse(id)}` : '/v1/finance/entries', z.object({ id: z.string() }).passthrough(), { method: id ? 'PUT' : 'POST', body: JSON.stringify(input) });
-    done(); if (id) revalidatePath(`/finance/entries/${id}`);
+    done(); if (id) { revalidatePath(`/finance/entries/${id}`); refresh(); }
     return out;
   });
   if (res.ok && !id) redirect(`/finance/entries/${res.data.id}`);
