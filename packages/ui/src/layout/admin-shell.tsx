@@ -61,7 +61,7 @@ function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNav
                   aria-current={on ? 'page' : undefined}
                   className={cn(
                     'group/nav relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-2 no-underline transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink [&_svg]:size-[1.125rem] [&_svg]:shrink-0',
-                    collapsed && 'size-11 justify-center px-0 aria-[current=page]:text-signal-ink',
+                    collapsed && 'size-11 justify-center gap-0 px-0 aria-[current=page]:text-signal-ink',
                   )}
                 >
                   {on && (
@@ -75,9 +75,9 @@ function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNav
                   <span className={cn('relative grid place-items-center text-muted transition-colors group-hover/nav:text-ink', on && (collapsed ? 'text-signal-ink group-hover/nav:text-signal-ink' : 'text-signal group-hover/nav:text-signal'))} aria-hidden>
                     {it.icon}
                   </span>
-                  <span className={cn('relative min-w-0 flex-1 truncate', collapsed && 'sr-only')}>{it.label}</span>
+                  <span className={collapsed ? 'sr-only' : 'relative min-w-0 flex-1 truncate'}>{it.label}</span>
                   {!!it.badge && (
-                    <span className={cn('tabular relative rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink', collapsed && 'absolute -top-1 -right-1 min-w-[1.125rem] px-1 text-center text-[0.625rem] leading-[1.125rem] ring-2 ring-paper', collapsed && on && 'bg-ink text-paper')}>
+                    <span className={cn('tabular relative rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink', collapsed && 'absolute top-0.5 right-0.5 min-w-3.5 px-0.5 text-center text-[0.5625rem] leading-3.5 ring-2 ring-paper', collapsed && on && 'bg-ink text-paper')}>
                       {it.badge > 99 ? '99+' : it.badge}
                       <span className="sr-only"> waiting</span>
                     </span>
@@ -164,7 +164,7 @@ export function AdminShell({ groups, title, user, account, actions, children }: 
             <Brand collapsed={collapsed} />
           </div>
           {/* Only the links scroll; the padding keeps the active pill, its bar and the badges clear of the clip edge. */}
-          <div className={cn('gs-scroll-dark min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-3', collapsed && 'px-0')}>
+          <div className={cn('gs-scroll-dark min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-3', collapsed && 'px-0 [scrollbar-gutter:stable_both-edges]')}>
             <NavList groups={groups} path={path} collapsed={collapsed} id="side" />
           </div>
           <div className={cn('flex shrink-0 items-center gap-3 border-t border-rule p-3', collapsed && 'justify-center px-0')} data-testid="staff-identity">
