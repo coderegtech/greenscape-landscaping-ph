@@ -27,8 +27,8 @@ export function StartRun({ today }: { today: string }) {
   );
 }
 
-const LABEL = { compute: 'Recompute', submit: 'Submit for approval', lock: 'Lock payroll' } as const;
-const DONE = { compute: 'Recomputed', submit: 'Sent for approval', lock: 'Locked' } as const;
+const LABEL = { compute: 'Recalculate', submit: 'Submit for approval', lock: 'Lock payroll' } as const;
+const DONE = { compute: 'Recalculated', submit: 'Sent for approval', lock: 'Locked' } as const;
 const CONFIRM = { compute: null, submit: 'Send this payroll for approval? It cannot be changed while it waits.', lock: 'Lock this payroll? Locked payroll is final and cannot be changed.' } as const;
 
 export function RunSteps({ id, steps }: { id: string; steps: (keyof typeof LABEL)[] }) {

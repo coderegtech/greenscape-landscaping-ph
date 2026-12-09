@@ -22,7 +22,7 @@ export default async function RatesPage() {
   const today = manilaToday();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Payroll" description="Daily rate per employee. A new rate applies from its date; payroll uses the rate in effect on the period's last day." />
+      <PageHeader title="Payroll" description="Each employee's pay per day. A new rate starts on its date; each payroll uses the rate in effect on the last day of its pay period." />
       <nav aria-label="Payroll" className="flex flex-wrap gap-1 border-b border-rule">
         <Link href="/payroll" className={tabClass}>Runs</Link>
         <Link href="/payroll/rates" className={tabClass} aria-current="page">Daily rates</Link>

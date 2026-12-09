@@ -19,7 +19,7 @@ export default async function PayrollPage() {
   const runs = await api('/v1/payroll/runs', z.array(RunRow));
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Payroll" description="Semi-monthly pay from attendance, approved leave and daily rates. Draft, then approval, then lock." />
+      <PageHeader title="Payroll" description="Pay is worked out twice a month from attendance, approved leave and daily rates. Each payroll starts as a draft, goes for approval, then is locked." />
       <nav aria-label="Payroll" className="flex flex-wrap gap-1 border-b border-rule">
         <Link href="/payroll" className={tabClass} aria-current="page">Runs</Link>
         <Link href="/payroll/rates" className={tabClass}>Daily rates</Link>
@@ -35,7 +35,7 @@ export default async function PayrollPage() {
                 <StatusPill tone={RUN_TONE[r.status]}>{PAYROLL_STATUSES[r.status]}</StatusPill>
               </span>
               <span className="text-sm text-ink-2">{day(r.periodStart)} to {day(r.periodEnd)}</span>
-              <span className="tabular text-sm">{r.employees} payslip{r.employees === 1 ? '' : 's'} · net {peso(c2p(r.netCentavos))}</span>
+              <span className="tabular text-sm">{r.employees} payslip{r.employees === 1 ? '' : 's'} · take-home {peso(c2p(r.netCentavos))}</span>
             </li>
           ))}
         </ul>
