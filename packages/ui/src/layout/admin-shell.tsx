@@ -47,11 +47,11 @@ function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNav
   // The longest matching link wins, so /employees/schedules does not also light up /employees.
   const active = groups.flatMap((g) => g.items).filter((i) => matches(i.href, path)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label="Admin" className={cn('flex flex-col', collapsed ? 'gap-2' : 'gap-5')}>
+    <nav aria-label="Admin" className={cn('flex flex-col', collapsed ? 'items-center gap-3' : 'gap-6')}>
       {groups.map((g) => (
-        <div key={g.title} role="group" aria-label={g.title}>
-          <p aria-hidden className={cn('px-3 pb-1 text-xs font-semibold text-muted', collapsed && 'mx-auto mb-2 h-px w-6 overflow-hidden bg-rule p-0 text-transparent')}>{g.title}</p>
-          <ul className={cn('flex flex-col', collapsed ? 'items-center gap-1' : 'gap-0.5')}>
+        <div key={g.title} role="group" aria-label={g.title} className="flex w-full flex-col">
+          <p aria-hidden className={cn('px-3 pb-2 text-[0.6875rem] font-semibold tracking-[0.08em] text-muted uppercase', collapsed && 'mx-auto mb-3 h-px w-8 overflow-hidden bg-rule p-0 text-transparent')}>{g.title}</p>
+          <ul className={cn('flex flex-col', collapsed ? 'items-center gap-1.5' : 'gap-0.5')}>
             {g.items.map((it) => {
               const on = it.href === active;
               const link = (
@@ -60,17 +60,24 @@ function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNav
                   onClick={onNavigate}
                   aria-current={on ? 'page' : undefined}
                   className={cn(
-                    'relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-2 no-underline transition-colors duration-150 hover:bg-paper-2 hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink [&_svg]:size-[1.125rem] [&_svg]:shrink-0',
-                    collapsed && 'size-10 justify-center rounded-xl px-0',
+                    'group/nav relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-2 no-underline transition-colors duration-150 hover:bg-white/[0.06] hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink [&_svg]:size-[1.125rem] [&_svg]:shrink-0',
+                    collapsed && 'size-11 justify-center px-0 aria-[current=page]:text-signal-ink',
                   )}
                 >
-                  {on && <motion.span layoutId={`nav-active-${id}`} aria-hidden className={cn('absolute inset-0 rounded-lg bg-paper-2', collapsed ? 'rounded-xl ring-1 ring-signal/60' : 'shadow-[inset_3px_0_0_var(--gs-signal)]')} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }} />}
-                  <span className="relative grid place-items-center" aria-hidden>
+                  {on && (
+                    <motion.span
+                      layoutId={`nav-active-${id}`}
+                      aria-hidden
+                      className={cn('absolute inset-0 rounded-xl', collapsed ? 'bg-signal shadow-[0_6px_16px_-6px_rgb(201_230_74/0.55)]' : 'bg-white/[0.09] before:absolute before:inset-y-2.5 before:-left-3 before:w-1 before:rounded-r-full before:bg-signal')}
+                      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                    />
+                  )}
+                  <span className={cn('relative grid place-items-center text-muted transition-colors group-hover/nav:text-ink', on && (collapsed ? 'text-signal-ink group-hover/nav:text-signal-ink' : 'text-signal group-hover/nav:text-signal'))} aria-hidden>
                     {it.icon}
                   </span>
                   <span className={cn('relative min-w-0 flex-1 truncate', collapsed && 'sr-only')}>{it.label}</span>
                   {!!it.badge && (
-                    <span className={cn('tabular relative rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink', collapsed && 'absolute -top-1 -right-1 min-w-4 px-1 text-center text-[0.625rem] leading-4 ring-2 ring-paper')}>
+                    <span className={cn('tabular relative rounded-pill bg-signal px-1.5 text-xs leading-5 font-bold text-signal-ink', collapsed && 'absolute -top-1 -right-1 min-w-[1.125rem] px-1 text-center text-[0.625rem] leading-[1.125rem] ring-2 ring-paper', collapsed && on && 'bg-ink text-paper')}>
                       {it.badge > 99 ? '99+' : it.badge}
                       <span className="sr-only"> waiting</span>
                     </span>
@@ -82,7 +89,7 @@ function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNav
                   {collapsed ? (
                     <Tooltip>
                       <TooltipTrigger asChild>{link}</TooltipTrigger>
-                      <TooltipContent side="right">{it.label}{it.badge ? ` (${it.badge})` : ''}</TooltipContent>
+                      <TooltipContent side="right" sideOffset={14} className="rounded-lg px-2.5 py-1.5 font-medium shadow-lift">{it.label}{it.badge ? ` (${it.badge})` : ''}</TooltipContent>
                     </Tooltip>
                   ) : link}
                 </li>
@@ -150,14 +157,22 @@ export function AdminShell({ groups, title, user, account, actions, children }: 
         {/* Width is the one layout property animated here: the content column has to follow the sidebar. */}
         <aside
           data-collapsed={collapsed || undefined}
-          className="band-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-x-clip overflow-y-auto p-3 transition-[width] duration-200 ease-(--ease-out) data-collapsed:w-16 data-collapsed:items-center data-collapsed:gap-4 data-collapsed:px-2 data-collapsed:[scrollbar-width:none] data-collapsed:[&::-webkit-scrollbar]:hidden lg:flex"
+          className="band-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden border-r border-black/20 transition-[width] duration-200 ease-(--ease-out) data-collapsed:w-[4.5rem] lg:flex"
           data-testid="sidebar"
         >
-          <Brand collapsed={collapsed} />
-          <NavList groups={groups} path={path} collapsed={collapsed} id="side" />
-          <div className={cn('mt-auto flex min-w-0 flex-col gap-0.5 border-t border-rule px-2 pt-3 text-xs', collapsed && 'sr-only')} data-testid="staff-identity">
-            <span className="truncate text-ink">{user.email}</span>
-            <span className="truncate text-muted">({user.roles.join(', ')})</span>
+          <div className={cn('shrink-0 px-3 pt-4 pb-3', collapsed && 'px-0')}>
+            <Brand collapsed={collapsed} />
+          </div>
+          {/* Only the links scroll; the padding keeps the active pill, its bar and the badges clear of the clip edge. */}
+          <div className={cn('gs-scroll-dark min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-3', collapsed && 'px-0')}>
+            <NavList groups={groups} path={path} collapsed={collapsed} id="side" />
+          </div>
+          <div className={cn('flex shrink-0 items-center gap-3 border-t border-rule p-3', collapsed && 'justify-center px-0')} data-testid="staff-identity">
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-bold text-ink ring-1 ring-rule">{initials(user.name)}</span>
+            <span className={cn('flex min-w-0 flex-col text-xs leading-tight', collapsed && 'sr-only')}>
+              <span className="truncate font-semibold text-ink">{user.email}</span>
+              <span className="truncate text-muted">({user.roles.join(', ')})</span>
+            </span>
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -168,7 +183,7 @@ export function AdminShell({ groups, title, user, account, actions, children }: 
                   <Menu />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="band-sidebar w-[min(18rem,100vw)] gap-6 overflow-y-auto border-r-0 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+              <SheetContent side="left" className="band-sidebar gs-scroll-dark w-[min(18rem,100vw)] gap-6 overflow-y-auto border-r-0 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
                 <SheetTitle className="sr-only">Greenscape Admin</SheetTitle>
                 <SheetDescription className="sr-only">Admin navigation</SheetDescription>
                 <Brand />

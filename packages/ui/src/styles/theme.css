@@ -606,6 +606,21 @@
 
 /* ───────────────────────── Admin and employee portals ───────────────────────── */
 
+/* Scrollbars: a slim rounded thumb floating on a clear track; it darkens on hover.
+   Firefox and Chrome 121+ read scrollbar-color; older WebKit falls back to the pseudo-elements. */
+html { scrollbar-width: thin; scrollbar-color: rgb(32 40 32 / 0.22) transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(32 40 32 / 0.22); background-clip: padding-box; border: 3px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background-color: rgb(32 40 32 / 0.42); }
+/* Dark surfaces (sidebar, drawer): hidden until the pointer is over the panel. */
+.gs-scroll-dark { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.gs-scroll-dark:hover, .gs-scroll-dark:focus-within { scrollbar-color: rgb(245 248 245 / 0.22) transparent; }
+.gs-scroll-dark::-webkit-scrollbar { width: 8px; }
+.gs-scroll-dark::-webkit-scrollbar-thumb { background-color: transparent; border-width: 2px; }
+.gs-scroll-dark:hover::-webkit-scrollbar-thumb { background-color: rgb(245 248 245 / 0.22); }
+.gs-scroll-dark::-webkit-scrollbar-thumb:hover { background-color: rgb(245 248 245 / 0.4); }
+
 /* The admin sidebar: the one dark surface. Same token swap as .band-forest (ink 11.4:1, muted 6.3:1, lime 8.7:1 on #193C2B). */
 .band-sidebar {
   --gs-paper: #193c2b;
