@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { can, getStaff } from '@/lib/session';
+import { CreateProjectButton } from '@/components/create-project-button';
 import { DecisionButtons } from '@/components/decision-buttons';
 import { addNote, setStatus } from './actions';
 
@@ -16,6 +17,7 @@ const Detail = z.object({
   projectLocation: z.string().nullable(), propertyType: z.string().nullable(), areaSqm: z.number().nullable(), budgetRange: z.string().nullable(),
   preferredDate: z.string().nullable(), bestTimeToTalk: z.string().nullable(), details: z.string(), status: z.enum(QUOTATION_STATUSES), submittedAt: z.string(),
   customer: z.object({ id: z.string(), userId: z.string().nullable() }).nullable(),
+  project: z.object({ id: z.string(), number: z.string() }).nullable(),
   attachments: z.array(z.object({ id: z.string(), mimeType: z.string(), sizeBytes: z.number(), url: z.string() })),
   notes: z.array(z.object({ id: z.string(), body: z.string(), createdAt: z.string(), author: z.object({ email: z.string(), displayName: z.string().nullable() }).nullable() })),
 });
@@ -72,6 +74,9 @@ export default async function QuotationPage({ params }: { params: Promise<{ id: 
         <div className="flex flex-col gap-8">
           <section aria-labelledby="status-h" className="flex flex-col gap-3">
             <h3 id="status-h" className="font-body text-sm font-bold text-ink">Status</h3>
+            {q.project ? (
+              <p className="text-sm">Project: <Link href={`/projects/${q.project.id}`} className="tabular">{q.project.number}</Link></p>
+            ) : q.status === 'WON' && can(me, 'projects.manage') && <CreateProjectButton quotationId={q.id} />}
             {q.status === 'AWAITING_SIGNOFF' && (
               <div className="flex flex-col gap-2 rounded-xl border border-rule p-3" data-testid="signoff">
                 <p className="text-sm text-ink-2">Waiting for sign-off. Approving marks the quote as sent; declining returns it to the site-visit stage.</p>
