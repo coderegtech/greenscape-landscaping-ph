@@ -104,6 +104,15 @@ export function adminRoutes(deps: Deps) {
       const c = Object.fromEntries(groups.map((g) => [g.status, g._count]));
       out.attendance = { employees, in: (c.OPEN ?? 0) + (c.PRESENT ?? 0) + (c.LATE ?? 0), late: c.LATE ?? 0, onLeave: c.ON_LEAVE ?? 0, pendingCorrections: corrections };
     })());
+    if (allowed(res, 'projects.read')) jobs.push((async () => {
+      const [[row], groups] = await Promise.all([
+        db.$queryRaw<{ n: bigint }[]>`SELECT COUNT(*) AS n FROM "Project" WHERE "status" IN ('PLANNED', 'ACTIVE') AND "budgetCentavos" > 0 AND "actualCentavos" > "budgetCentavos"`,
+        db.project.groupBy({ by: ['status'], where: { status: { in: ['PLANNED', 'ACTIVE', 'ON_HOLD'] } }, _count: true }),
+      ]);
+      const c = Object.fromEntries(groups.map((g) => [g.status, g._count]));
+      out.projects = { active: c.ACTIVE ?? 0, planned: c.PLANNED ?? 0, onHold: c.ON_HOLD ?? 0, overBudget: Number(row?.n ?? 0) };
+    })());
+    if (allowed(res, 'payroll.read')) jobs.push(db.payrollRun.findFirst({ orderBy: { periodStart: 'desc' }, select: { id: true, number: true, status: true } }).then((latest) => { out.payrollRuns = { latest }; }));
     if (allowed(res, 'payroll.approve')) jobs.push(db.payrollRun.count({ where: { status: 'SUBMITTED' } }).then((n) => { out.payroll = { pending: n }; }));
     if (allowed(res, 'quotations.approve')) jobs.push(db.quotation.count({ where: { status: 'AWAITING_SIGNOFF' } }).then((n) => { out.signoff = { pending: n }; }));
     if (allowed(res, 'leave.read')) jobs.push(db.leaveRequest.count({ where: { status: 'PENDING' } }).then((n) => { out.leave = { pending: n }; }));

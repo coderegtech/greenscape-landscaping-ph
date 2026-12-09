@@ -1,7 +1,7 @@
 import type { AdminNavGroup } from '@greenscape/ui/layout/admin-shell';
 import {
   Activity, Banknote, BarChart3, Bell, BookOpen, Bot, Building2, Calendar, CalendarCheck, CalendarClock, CalendarDays, CircleHelp, ClipboardCheck, ClipboardList, FileBarChart, FileText, FolderOpen, Globe,
-  Images, LayoutDashboard, LayoutGrid, type LucideIcon, MessageSquare, MessagesSquare, Newspaper, Package, ReceiptText, ScrollText, Settings, ShieldCheck, ShoppingBag,
+  Images, LayoutDashboard, type LucideIcon, MessageSquare, MessagesSquare, Newspaper, Package, ReceiptText, ScrollText, Settings, ShieldCheck, ShoppingBag,
   Sprout, Star, TrendingUp, UserCog, UserRound, Users, Warehouse,
 } from 'lucide-react';
 import type { navFor } from './nav';
@@ -11,7 +11,7 @@ const ICONS: Record<string, LucideIcon> = {
   orders: ShoppingBag, products: Package, inventory: Warehouse, customers: Users, quotations: ReceiptText, messages: MessageSquare, sales: TrendingUp,
   pages: FileText, services: Sprout, projects: FolderOpen, stories: Newspaper, gallery: Images, testimonials: Star, faqs: CircleHelp, site: Globe,
   employees: UserRound, attendance: CalendarCheck, schedules: CalendarClock, leave: CalendarDays, report: FileBarChart,
-  users: UserCog, roles: ShieldCheck, system: Activity, settings: Settings, audit: ScrollText, assistant: Bot, knowledge: BookOpen, chats: MessagesSquare, executive: LayoutGrid, approvals: ClipboardCheck, jobs: Building2, calendar: Calendar, workload: ClipboardList, payroll: Banknote,
+  users: UserCog, roles: ShieldCheck, system: Activity, settings: Settings, audit: ScrollText, assistant: Bot, knowledge: BookOpen, chats: MessagesSquare, approvals: ClipboardCheck, jobs: Building2, calendar: Calendar, workload: ClipboardList, payroll: Banknote,
 };
 
 export const iconFor = (name: string) => ICONS[name] ?? ClipboardList;

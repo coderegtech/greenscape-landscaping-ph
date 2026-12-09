@@ -1,7 +1,7 @@
 import type { MeResponse } from '@greenscape/validation';
 import { ADMIN_IA, type NavBadges } from './nav';
 
-// Executive dashboard tiles, in display order. Icon, permission, badge and `ready` come from the ADMIN_IA entry with the
+// Module tiles on the dashboard, in display order. Icon, permission, badge and `ready` come from the ADMIN_IA entry with the
 // same href, so a tile shows only when its page has shipped and the person may open it.
 const TILES = [
   { label: 'Employees', href: '/employees' },

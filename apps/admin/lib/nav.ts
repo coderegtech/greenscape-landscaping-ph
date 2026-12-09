@@ -12,10 +12,18 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
     title: 'Overview',
     items: [
       { label: 'Dashboard', href: '/', permission: 'admin.access', ready: true, icon: 'dashboard' },
-      { label: 'Executive dashboard', href: '/executive', permission: 'admin.access', ready: true, icon: 'executive' },
-      { label: 'Approvals', href: '/approvals', permission: 'approvals.read', ready: true, icon: 'approvals', badge: 'approvals' },
       { label: 'Analytics', href: '/analytics', permission: 'analytics.read', ready: true, icon: 'analytics' },
       { label: 'Notifications', href: '/notifications', permission: 'admin.access', ready: true, icon: 'notifications' },
+    ],
+  },
+  {
+    title: 'Executive',
+    items: [
+      { label: 'Approvals', href: '/approvals', permission: 'approvals.read', ready: true, icon: 'approvals', badge: 'approvals' },
+      { label: 'Client projects', href: '/projects', permission: 'projects.read', ready: true, icon: 'jobs' },
+      { label: 'Calendar', href: '/calendar', permission: 'calendar.read', ready: true, icon: 'calendar' },
+      { label: 'Workload', href: '/workload', permission: 'employees.read', ready: true, icon: 'workload' },
+      { label: 'Payroll', href: '/payroll', permission: 'payroll.read', ready: true, icon: 'payroll' },
     ],
   },
   {
@@ -28,14 +36,6 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
       { label: 'Quotations', href: '/quotations', permission: 'quotations.read', ready: true, icon: 'quotations', badge: 'quotations' },
       { label: 'Messages', href: '/messages', permission: 'messages.read', ready: true, icon: 'messages', badge: 'messages' },
       { label: 'Sales report', href: '/reports/sales', permission: 'reports.sales', ready: true, icon: 'sales' },
-    ],
-  },
-  {
-    title: 'Operations',
-    items: [
-      { label: 'Client projects', href: '/projects', permission: 'projects.read', ready: true, icon: 'jobs' },
-      { label: 'Calendar', href: '/calendar', permission: 'calendar.read', ready: true, icon: 'calendar' },
-      { label: 'Workload', href: '/workload', permission: 'employees.read', ready: true, icon: 'workload' },
     ],
   },
   {
@@ -57,7 +57,6 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
       { label: 'Employees', href: '/employees', permission: 'employees.read', ready: true, icon: 'employees' },
       { label: 'Attendance', href: '/attendance', permission: 'attendance.read', ready: true, icon: 'attendance', badge: 'corrections' },
       { label: 'Work schedules', href: '/employees/schedules', permission: 'employees.read', ready: true, icon: 'schedules' },
-      { label: 'Payroll', href: '/payroll', permission: 'payroll.read', ready: true, icon: 'payroll' },
       { label: 'Leave requests', href: '/leave', permission: 'leave.read', ready: true, icon: 'leave', badge: 'leave' },
       { label: 'Attendance report', href: '/reports/attendance', permission: 'reports.attendance', ready: true, icon: 'report' },
     ],
