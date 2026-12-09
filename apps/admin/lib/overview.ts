@@ -14,6 +14,7 @@ export const Overview = z.object({
   messages: z.object({ unreadConversations: z.number(), newInquiries: z.number() }).optional(),
   attendance: z.object({ employees: z.number(), in: z.number(), late: z.number(), onLeave: z.number(), pendingCorrections: z.number() }).optional(),
   leave: z.object({ pending: z.number() }).optional(),
+  signoff: z.object({ pending: z.number() }).optional(),
   testimonials: z.object({ pending: z.number() }).optional(),
   content: z.object({ recent: z.array(z.object({ id: z.string(), action: z.string(), type: z.string(), record: z.string(), by: z.string().nullable(), at: z.string() })) }).optional(),
 });
@@ -21,6 +22,8 @@ export type Overview = z.infer<typeof Overview>;
 
 /** Cached per request: the layout (menu badges) and the dashboard share one call. null = the API did not answer. */
 export const getOverview = cache(() => api('/v1/admin/overview', Overview).catch(() => null));
+
+const sumOf = (...n: (number | undefined)[]) => (n.some((x) => x !== undefined) ? n.reduce<number>((a, x) => a + (x ?? 0), 0) : undefined);
 
 /** What is waiting behind each menu link. A missing section stays undefined (no badge), never 0. */
 export const badgesFrom = (o: Overview | null): NavBadges =>
@@ -32,4 +35,6 @@ export const badgesFrom = (o: Overview | null): NavBadges =>
     corrections: o.attendance?.pendingCorrections,
     leave: o.leave?.pending,
     testimonials: o.testimonials?.pending,
+    // shortcut: leave and corrections are counted by read permission, not approve; the built-in roles hold both.
+    approvals: sumOf(o.leave?.pending, o.attendance?.pendingCorrections, o.signoff?.pending),
   } : {};

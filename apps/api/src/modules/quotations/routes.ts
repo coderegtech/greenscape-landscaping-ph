@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { BUCKETS } from '@greenscape/storage';
 import {
   ATTACHMENT_MAX_BYTES, AttachmentRequest, AttachmentSlot, BEST_TIMES, BUDGETS, MyQuotation, PROPERTY_TYPES, QUOTATION_STATUS_LABELS,
-  QUOTE_SERVICES, QuotationListQuery, QuotationNoteBody, QuotationUpdate, QuoteReceipt, QuoteRequest, z,
+  Decision, QUOTE_SERVICES, QuotationListQuery, QuotationNoteBody, QuotationUpdate, QuoteReceipt, QuoteRequest, z,
 } from '@greenscape/validation';
 import { Router } from 'express';
 import { audit } from '../../lib/audit.ts';
@@ -25,6 +25,7 @@ registry.registerPath({ method: 'get', path: '/v1/quotations/mine', tags: ['quot
 registry.registerPath({ method: 'get', path: '/v1/quotations', tags: ['quotations'], auth: true, summary: 'Quotation inbox (quotations.read).', query: QuotationListQuery, responses: { 200: { description: 'page' } } });
 registry.registerPath({ method: 'get', path: '/v1/quotations/{id}', tags: ['quotations'], auth: true, summary: 'One quotation with notes and 5-minute attachment links (quotations.read).', responses: { 200: { description: 'quotation' } } });
 registry.registerPath({ method: 'patch', path: '/v1/quotations/{id}', tags: ['quotations'], auth: true, summary: 'Change status / assignee (quotations.manage). Audited.', body: QuotationUpdate, responses: { 200: { description: 'updated' } } });
+registry.registerPath({ method: 'post', path: '/v1/quotations/{id}/signoff', tags: ['quotations'], auth: true, summary: 'Approve (→ quote sent) or decline (→ site visit) a quotation awaiting sign-off (quotations.approve; not your own). Audited.', body: Decision, responses: { 200: { description: 'decided' }, 409: { description: 'not awaiting sign-off' } } });
 registry.registerPath({ method: 'post', path: '/v1/quotations/{id}/notes', tags: ['quotations'], auth: true, summary: 'Add an internal note (quotations.manage).', body: QuotationNoteBody, responses: { 201: { description: 'note' } } });
 
 const yearOf = () => new Date(Date.now() + 8 * 3600_000).getUTCFullYear(); // Manila year
@@ -166,13 +167,35 @@ export function quotationRoutes(deps: Deps) {
       const before = await tx.quotation.findUnique({ where: { id }, select: { status: true, assignedToId: true } });
       if (!before) throw AppError.notFound('Quotation not found');
       was = before;
-      const after = await tx.quotation.update({ where: { id }, data: body, select: { id: true, status: true, assignedToId: true, updatedAt: true } });
+      // Leaving sign-off for "quote sent" or "accepted" goes through POST /:id/signoff, so someone else approves it.
+      if (before.status === 'AWAITING_SIGNOFF' && (body.status === 'QUOTED' || body.status === 'WON')) throw AppError.conflict('This quotation is waiting for sign-off. Decide it in Approvals.');
+      const signoffById = body.status === 'AWAITING_SIGNOFF' && before.status !== 'AWAITING_SIGNOFF' ? currentAuth(res).userId : undefined;
+      const after = await tx.quotation.update({ where: { id }, data: { ...body, signoffById }, select: { id: true, status: true, assignedToId: true, updatedAt: true } });
       await audit(tx, req, res, { action: 'quotation.update', entityType: 'Quotation', entityId: id, before, after: { status: after.status, assignedToId: after.assignedToId } });
       return after;
     });
     if (updated.status !== was?.status) await deps.events.emit('quotation.status_changed', { quotationId: id });
     if (updated.assignedToId && updated.assignedToId !== was?.assignedToId && updated.assignedToId !== currentAuth(res).userId) await deps.events.emit('quotation.assigned', { quotationId: id, assigneeId: updated.assignedToId });
     res.json(updated);
+  });
+
+  r.post('/:id/signoff', requirePermission('quotations.approve'), async (req, res) => {
+    const { id } = IdParam.parse(req.params);
+    const { decision, note } = Decision.parse(req.body);
+    const userId = currentAuth(res).userId;
+    const status = decision === 'APPROVED' ? 'QUOTED' : 'SITE_VISIT';
+    await db.$transaction(async (tx) => {
+      const q = await tx.quotation.findUnique({ where: { id }, select: { status: true, signoffById: true } });
+      if (!q) throw AppError.notFound('Quotation not found');
+      if (q.signoffById === userId) throw AppError.forbidden('You cannot sign off a quotation you sent for sign-off. Ask another approver.');
+      // Conditional update: two approvers deciding at once, only the first wins.
+      const { count } = await tx.quotation.updateMany({ where: { id, status: 'AWAITING_SIGNOFF' }, data: { status } });
+      if (!count) throw AppError.conflict('This quotation is not waiting for sign-off.');
+      if (note) await tx.quotationNote.create({ data: { quotationId: id, authorId: userId, body: `Sign-off ${decision === 'APPROVED' ? 'approved' : 'declined'}: ${note}` } });
+      await audit(tx, req, res, { action: `quotation.signoff.${decision.toLowerCase()}`, entityType: 'Quotation', entityId: id, before: { status: q.status }, after: { status, note } });
+    });
+    await deps.events.emit('quotation.status_changed', { quotationId: id });
+    res.json({ id, status });
   });
 
   r.post('/:id/notes', requirePermission('quotations.manage'), async (req, res) => {

@@ -2,7 +2,7 @@ import type { MeResponse } from '@greenscape/validation';
 
 /** `icon` names an entry in nav-icons.tsx; `badge` names a count from the overview (things waiting behind the link). */
 type Item = { label: string; href: string; permission: string; ready: boolean; icon: string; badge?: BadgeKey };
-export type BadgeKey = 'orders' | 'stock' | 'quotations' | 'messages' | 'corrections' | 'leave' | 'testimonials';
+export type BadgeKey = 'orders' | 'stock' | 'quotations' | 'messages' | 'corrections' | 'leave' | 'testimonials' | 'approvals';
 export type NavBadges = Partial<Record<BadgeKey, number>>;
 
 // Full admin information architecture. `ready` flips as each phase ships its pages, so the menu never links to a 404.
@@ -13,6 +13,7 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
     items: [
       { label: 'Dashboard', href: '/', permission: 'admin.access', ready: true, icon: 'dashboard' },
       { label: 'Executive dashboard', href: '/executive', permission: 'admin.access', ready: true, icon: 'executive' },
+      { label: 'Approvals', href: '/approvals', permission: 'approvals.read', ready: true, icon: 'approvals', badge: 'approvals' },
       { label: 'Analytics', href: '/analytics', permission: 'analytics.read', ready: true, icon: 'analytics' },
       { label: 'Notifications', href: '/notifications', permission: 'admin.access', ready: true, icon: 'notifications' },
     ],

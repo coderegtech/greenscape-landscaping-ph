@@ -35,6 +35,8 @@ export const PERMISSIONS = {
 
   'quotations.read': 'View quotation requests',
   'quotations.manage': 'Update, assign and annotate quotations',
+  'quotations.approve': 'Sign off quotations before they are sent (not ones you sent for sign-off)',
+  'approvals.read': 'Open the approvals inbox (shows only what you may decide)',
   'messages.read': 'Read customer conversations',
   'messages.reply': 'Reply to customer conversations',
   'assistant.manage': 'Configure the AI assistant: instructions, greeting, availability, model, knowledge sources',
@@ -70,12 +72,12 @@ export const ROLES = {
   content_manager: { name: 'Content Manager', grants: ['admin.access', 'cms.*', 'media.*', 'testimonials.moderate', 'quotations.read', 'messages.read', 'messages.reply', 'assistant.manage', 'analytics.read', 'profile.self'] },
   ecommerce_manager: {
     name: 'E-commerce Manager',
-    grants: ['admin.access', 'products.*', 'inventory.*', 'orders.read', 'orders.manage', 'orders.fulfill', 'payments.refund', 'customers.read', 'reports.sales', 'analytics.read', 'quotations.read', 'quotations.manage', 'messages.read', 'messages.reply', 'media.read', 'media.write', 'profile.self'],
+    grants: ['admin.access', 'products.*', 'inventory.*', 'orders.read', 'orders.manage', 'orders.fulfill', 'payments.refund', 'customers.read', 'reports.sales', 'analytics.read', 'quotations.read', 'quotations.manage', 'quotations.approve', 'approvals.read', 'messages.read', 'messages.reply', 'media.read', 'media.write', 'profile.self'],
   },
   inventory_staff: { name: 'Inventory Staff', grants: ['admin.access', 'products.read', 'inventory.read', 'inventory.adjust', 'orders.read', 'orders.fulfill', 'profile.self'] },
   hr_manager: {
     name: 'HR / Attendance Manager',
-    grants: ['admin.access', 'employees.*', 'attendance.read', 'attendance.manage', 'attendance.approve', 'leave.read', 'leave.approve', 'reports.attendance', 'profile.self'],
+    grants: ['admin.access', 'employees.*', 'attendance.read', 'attendance.manage', 'attendance.approve', 'leave.read', 'leave.approve', 'reports.attendance', 'approvals.read', 'profile.self'],
   },
   employee: { name: 'Employee', grants: ['attendance.self', 'leave.self', 'profile.self'] },
   customer: { name: 'Customer', grants: ['profile.self', 'orders.self', 'quotations.self'] },
@@ -137,7 +139,8 @@ export const PERMISSION_GRID: GridRow[] = [
   { module: 'Customers', view: 'customers.read' },
   { module: 'Sales reports', view: 'reports.sales' },
   { module: 'Analytics', view: 'analytics.read' },
-  { module: 'Quotations', view: 'quotations.read', update: 'quotations.manage' },
+  { module: 'Quotations', view: 'quotations.read', update: 'quotations.manage', other: ['quotations.approve'] },
+  { module: 'Approvals inbox', view: 'approvals.read' },
   { module: 'Messages', view: 'messages.read', update: 'messages.reply' },
   { module: 'Announcements', create: 'notifications.broadcast' },
   { module: 'AI assistant', view: 'assistant.read', update: 'assistant.manage' },

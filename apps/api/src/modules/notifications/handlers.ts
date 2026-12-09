@@ -32,7 +32,7 @@ export function registerNotificationHandlers({ db, events }: Pick<Deps, 'db' | '
   });
   events.on('quotation.status_changed', async ({ quotationId }) => {
     const q = await db.quotation.findUniqueOrThrow({ where: { id: quotationId }, include: { customer: { select: { userId: true } } } });
-    if (q.status === 'NEW' || q.status === 'ARCHIVED') return;
+    if (q.status === 'NEW' || q.status === 'ARCHIVED' || q.status === 'AWAITING_SIGNOFF') return; // sign-off is internal
     await toUser(q.customer?.userId, 'web', { type: 'quotation.status_changed', category: 'quotes', title: `Quote request ${q.number} updated`, message: QUOTATION_STATUS_LABELS[q.status], href: '/account', dedupeKey: `quotation.status:${q.id}:${q.status}` });
   });
   events.on('quotation.assigned', async ({ quotationId, assigneeId }) => {

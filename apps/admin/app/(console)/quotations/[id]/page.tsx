@@ -1,10 +1,11 @@
 import { api } from '@greenscape/auth/api';
 import { Button } from '@greenscape/ui/components/button';
-import { BEST_TIMES, BUDGETS, PROPERTY_TYPES, QUOTATION_STATUSES, QUOTATION_STATUS_LABELS, QUOTE_SERVICES, z } from '@greenscape/validation';
+import { BEST_TIMES, BUDGETS, PROPERTY_TYPES, QUOTATION_STATUSES, QUOTATION_STAFF_LABELS, QUOTE_SERVICES, z } from '@greenscape/validation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { can, getStaff } from '@/lib/session';
+import { DecisionButtons } from '@/components/decision-buttons';
 import { addNote, setStatus } from './actions';
 
 export const metadata: Metadata = { title: 'Quotation' };
@@ -71,16 +72,22 @@ export default async function QuotationPage({ params }: { params: Promise<{ id: 
         <div className="flex flex-col gap-8">
           <section aria-labelledby="status-h" className="flex flex-col gap-3">
             <h3 id="status-h" className="font-body text-sm font-bold text-ink">Status</h3>
+            {q.status === 'AWAITING_SIGNOFF' && (
+              <div className="flex flex-col gap-2 rounded-xl border border-rule p-3" data-testid="signoff">
+                <p className="text-sm text-ink-2">Waiting for sign-off. Approving marks the quote as sent; declining returns it to the site-visit stage.</p>
+                {can(me, 'quotations.approve') && <DecisionButtons kind="quotation" id={q.id} />}
+              </div>
+            )}
             {manage ? (
               <form action={setStatus.bind(null, q.id)} className="flex gap-2">
                 <label htmlFor="status" className="sr-only">Status</label>
                 <select id="status" name="status" defaultValue={q.status} className="h-10 flex-1 border border-rule-strong bg-paper-3 px-3 text-sm">
-                  {QUOTATION_STATUSES.map((s) => <option key={s} value={s}>{QUOTATION_STATUS_LABELS[s]}</option>)}
+                  {QUOTATION_STATUSES.map((s) => <option key={s} value={s}>{QUOTATION_STAFF_LABELS[s]}</option>)}
                 </select>
                 <Button type="submit" size="sm">Update</Button>
               </form>
             ) : (
-              <p className="text-sm text-ink" data-testid="quote-status">{QUOTATION_STATUS_LABELS[q.status]}</p>
+              <p className="text-sm text-ink" data-testid="quote-status">{QUOTATION_STAFF_LABELS[q.status]}</p>
             )}
           </section>
 

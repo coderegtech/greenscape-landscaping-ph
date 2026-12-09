@@ -17,6 +17,7 @@ import { healthRoutes } from './modules/health/routes.ts';
 import { mediaRoutes } from './modules/media/routes.ts';
 import { inquiryRoutes } from './modules/inquiries/routes.ts';
 import { quotationRoutes } from './modules/quotations/routes.ts';
+import { approvalRoutes } from './modules/approvals/routes.ts';
 import { userRoutes } from './modules/users/routes.ts';
 import { accountRoutes } from './modules/account/routes.ts';
 import { assistantAdminRoutes, assistantRoutes } from './modules/assistant/routes.ts';
@@ -82,6 +83,7 @@ export function createApp(deps: Deps) {
   app.use('/v1/auth', authRoutes(deps));
   app.use('/v1', userRoutes(deps));
   app.use('/v1/quotations', quotationRoutes(deps));
+  app.use('/v1/approvals', approvalRoutes(deps));
   app.use('/v1/cms-admin', cmsAdminRoutes(deps));
   app.use('/v1/media', mediaRoutes(deps));
   app.use('/v1', inquiryRoutes(deps));
