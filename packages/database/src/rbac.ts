@@ -58,6 +58,8 @@ export const PERMISSIONS = {
   'payroll.read': 'View payroll runs, payslips, pay rates and deduction rules (sensitive pay data)',
   'payroll.manage': 'Set pay rates and deduction rules, prepare, submit and lock payroll runs',
   'payroll.approve': 'Approve or decline submitted payroll runs (not ones you submitted)',
+  'finance.read': 'View income, expenses, receipts, monthly profit and loss and cash flow',
+  'finance.manage': 'Add, edit and delete manual income and expense entries and their receipts',
 
   'profile.self': 'Manage own profile',
   'orders.self': 'View own orders',
@@ -158,4 +160,5 @@ export const PERMISSION_GRID: GridRow[] = [
   { module: 'Projects', view: 'projects.read', update: 'projects.manage' },
   { module: 'Calendar', view: 'calendar.read' },
   { module: 'Payroll', view: 'payroll.read', update: 'payroll.manage', other: ['payroll.approve'] },
+  { module: 'Finance', view: 'finance.read', update: 'finance.manage' },
 ];
