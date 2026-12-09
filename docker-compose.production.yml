@@ -1,0 +1,133 @@
+# Production stack: every service built from the root Dockerfile. Postgres, Mongo, Redis and Supabase are external
+# (their URLs live in .env.production or the host's secret store). Only `proxy` publishes ports.
+# NEXT_PUBLIC_* are build args: changing them needs `docker compose -f docker-compose.production.yml build`.
+# Run: docker compose -f docker-compose.production.yml --env-file .env.production up -d --build
+
+x-public-build: &public-build
+  NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL (public API origin)}
+  NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set NEXT_PUBLIC_SUPABASE_URL}
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+  NEXT_PUBLIC_AUTH_GOOGLE: ${NEXT_PUBLIC_AUTH_GOOGLE:-false}
+
+x-frontend-env: &frontend-env
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY}
+  WEB_URL: ${WEB_URL:?set WEB_URL}
+  TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+
+services:
+  api:
+    build: { context: ., target: api }
+    image: greenscape/api:${TAG:-latest}
+    init: true
+    restart: unless-stopped
+    mem_limit: 768m
+    stop_grace_period: 20s
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      MONGODB_URL: ${MONGODB_URL:?set MONGODB_URL}
+      REDIS_URL: ${REDIS_URL:?set REDIS_URL}
+      SUPABASE_URL: ${SUPABASE_URL:?set SUPABASE_URL}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?set SUPABASE_SECRET_KEY}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:?set PREVIEW_SECRET}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:?set API_PUBLIC_URL}
+      WEB_URL: ${WEB_URL:?set WEB_URL}
+      ADMIN_URL: ${ADMIN_URL:?set ADMIN_URL}
+      EMPLOYEE_URL: ${EMPLOYEE_URL:?set EMPLOYEE_URL}
+      CORS_ORIGINS: ${WEB_URL},${ADMIN_URL},${EMPLOYEE_URL}
+      CACHE_PREFIX: gs:prod
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SMTP_URL: ${SMTP_URL:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/v1/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  # One-off per release: docker compose -f docker-compose.production.yml run --rm migrate
+  migrate:
+    build: { context: ., target: migrate }
+    profiles: [migrate]
+    environment:
+      DATABASE_URL: ${MIGRATE_DATABASE_URL:-${DATABASE_URL:?set DATABASE_URL}}
+
+  web:
+    build: { context: ., target: web, args: *public-build }
+    image: greenscape/web:${TAG:-latest}
+    init: true
+    restart: unless-stopped
+    mem_limit: 768m
+    stop_grace_period: 20s
+    depends_on: { api: { condition: service_healthy } }
+    environment:
+      <<: *frontend-env
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:?set PREVIEW_SECRET}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  admin:
+    build: { context: ., target: admin, args: *public-build }
+    image: greenscape/admin:${TAG:-latest}
+    init: true
+    restart: unless-stopped
+    mem_limit: 768m
+    stop_grace_period: 20s
+    depends_on: { api: { condition: service_healthy } }
+    environment:
+      <<: *frontend-env
+      PREVIEW_SECRET: ${PREVIEW_SECRET:?set PREVIEW_SECRET}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  employee:
+    build: { context: ., target: employee, args: *public-build }
+    image: greenscape/employee:${TAG:-latest}
+    init: true
+    restart: unless-stopped
+    mem_limit: 512m
+    stop_grace_period: 20s
+    depends_on: { api: { condition: service_healthy } }
+    environment: *frontend-env
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3002/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      WEB_HOST: ${WEB_HOST:?set WEB_HOST}
+      ADMIN_HOST: ${ADMIN_HOST:?set ADMIN_HOST}
+      EMPLOYEE_HOST: ${EMPLOYEE_HOST:?set EMPLOYEE_HOST}
+      API_HOST: ${API_HOST:?set API_HOST}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, admin, employee, api]
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}
