@@ -220,3 +220,4 @@ export * from './notifications.ts';
 export * from './projects.ts';
 export * from './payroll.ts';
 export * from './finance.ts';
+export * from './performance.ts';

@@ -60,6 +60,8 @@ export const PERMISSIONS = {
   'payroll.approve': 'Approve or decline submitted payroll runs (not ones you submitted)',
   'finance.read': 'View income, expenses, receipts, monthly profit and loss and cash flow',
   'finance.manage': 'Add, edit and delete manual income and expense entries and their receipts',
+  'performance.read': 'View employee KPIs and performance reviews',
+  'performance.review': 'Write and edit quarterly performance reviews (not your own)',
 
   'profile.self': 'Manage own profile',
   'orders.self': 'View own orders',
@@ -86,7 +88,7 @@ export const ROLES = {
   inventory_staff: { name: 'Inventory Staff', grants: ['admin.access', 'products.read', 'inventory.read', 'inventory.adjust', 'orders.read', 'orders.fulfill', 'profile.self'] },
   hr_manager: {
     name: 'HR / Attendance Manager',
-    grants: ['admin.access', 'employees.*', 'attendance.read', 'attendance.manage', 'attendance.approve', 'leave.read', 'leave.approve', 'reports.attendance', 'approvals.read', 'projects.read', 'calendar.read', 'payroll.read', 'payroll.manage', 'profile.self'],
+    grants: ['admin.access', 'employees.*', 'attendance.read', 'attendance.manage', 'attendance.approve', 'leave.read', 'leave.approve', 'reports.attendance', 'approvals.read', 'projects.read', 'calendar.read', 'payroll.read', 'payroll.manage', 'performance.read', 'performance.review', 'profile.self'],
   },
   employee: { name: 'Employee', grants: ['attendance.self', 'leave.self', 'profile.self'] },
   customer: { name: 'Customer', grants: ['profile.self', 'orders.self', 'quotations.self'] },
@@ -161,4 +163,5 @@ export const PERMISSION_GRID: GridRow[] = [
   { module: 'Calendar', view: 'calendar.read' },
   { module: 'Payroll', view: 'payroll.read', update: 'payroll.manage', other: ['payroll.approve'] },
   { module: 'Finance', view: 'finance.read', update: 'finance.manage' },
+  { module: 'Performance', view: 'performance.read', update: 'performance.review' },
 ];

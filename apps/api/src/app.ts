@@ -23,6 +23,7 @@ import { calendarRoutes } from './modules/calendar/routes.ts';
 import { workloadRoutes } from './modules/workload/routes.ts';
 import { financeRoutes } from './modules/finance/routes.ts';
 import { payrollRoutes } from './modules/payroll/routes.ts';
+import { performanceRoutes } from './modules/performance/routes.ts';
 import { userRoutes } from './modules/users/routes.ts';
 import { accountRoutes } from './modules/account/routes.ts';
 import { assistantAdminRoutes, assistantRoutes } from './modules/assistant/routes.ts';
@@ -94,6 +95,7 @@ export function createApp(deps: Deps) {
   app.use('/v1/workload', workloadRoutes(deps));
   app.use('/v1/payroll', payrollRoutes(deps));
   app.use('/v1/finance', financeRoutes(deps));
+  app.use('/v1/performance', performanceRoutes(deps));
   app.use('/v1/cms-admin', cmsAdminRoutes(deps));
   app.use('/v1/media', mediaRoutes(deps));
   app.use('/v1', inquiryRoutes(deps));

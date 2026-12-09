@@ -39,7 +39,7 @@ test.afterAll(async () => {
 test('the dashboard shows the modules each role may open; the old executive page is gone', async ({ page, isMobile }) => {
   await as(page, 'tiles-hr', ['hr_manager'], '/');
   const tiles = page.getByTestId('module-tiles').getByRole('link');
-  await expect(tiles).toHaveText(['Employees', 'Projects', 'Workload', 'Attendance', 'Payroll', 'Calendar', 'Approvals'].map((l) => new RegExp(`^${l}`)));
+  await expect(tiles).toHaveText(['Employees', 'Projects', 'Workload', 'Attendance', 'Payroll', 'Calendar', 'Approvals', 'Performance'].map((l) => new RegExp(`^${l}`)));
   await fits(page);
   if (!isMobile) await expect(page.getByText('Executive', { exact: true })).toBeVisible(); // menu group (in a drawer on phones)
   expect((await page.goto(`${ADMIN}/executive`))?.status()).toBe(404);
@@ -148,4 +148,36 @@ test('calendar and workload open in both views and fit the screen', async ({ pag
   await page.goto(`${ADMIN}/workload`);
   await expect(page.getByRole('heading', { name: 'Workload' })).toBeVisible();
   await fits(page);
+});
+
+test('performance: KPIs per quarter, and HR writes then updates a review', async ({ page }, info) => {
+  const now = new Date(Date.now() + 8 * 3_600_000); // Manila
+  const qStart = `${now.getUTCFullYear()}-${String(Math.floor(now.getUTCMonth() / 3) * 3 + 1).padStart(2, '0')}-01`;
+  const first = `Perf${info.project.name}`;
+  const emp = await db.employee.create({ data: { employeeNo: `E2E-${randomUUID().slice(0, 6).toUpperCase()}`, firstName: first, lastName: tag, position: 'Landscaper' } });
+  await db.attendanceRecord.createMany({ data: [
+    { employeeId: emp.id, workDate: D(qStart), status: 'PRESENT' as const, workedMinutes: 480 },
+    { employeeId: emp.id, workDate: new Date(D(qStart).getTime() + 86_400_000), status: 'ABSENT' as const },
+  ] });
+
+  await as(page, 'perf-hr', ['hr_manager'], '/performance');
+  const card = page.getByTestId('performance').getByRole('listitem').filter({ hasText: `${first} ${tag}` });
+  await expect(card).toContainText('50%'); // 1 of 2 days attended
+  await expect(card).toContainText('Not reviewed');
+  await fits(page);
+  await card.getByRole('link').click();
+  await page.waitForURL(/\/performance\/[0-9a-f-]{36}\?quarter=/);
+  await expect(page.getByTestId('kpis')).toContainText('8');
+
+  await page.getByRole('button', { name: 'Save review' }).click();
+  await expect(page.getByText('Pick a rating from 1 to 5')).toBeVisible();
+  await page.getByLabel(/^4 · /).check();
+  await page.getByLabel('Notes').fill('Hard-working; one unexplained absence to follow up.');
+  await page.getByRole('button', { name: 'Save review' }).click();
+  await expect(page.getByTestId('current-review').getByRole('img', { name: /^4 of 5/ })).toBeVisible();
+  await page.getByLabel(/^5 · /).check();
+  await page.getByRole('button', { name: 'Update review' }).click();
+  await expect(page.getByTestId('current-review').getByRole('img', { name: /^5 of 5/ })).toBeVisible();
+  await fits(page);
+  expect((await db.performanceReview.findFirstOrThrow({ where: { employeeId: emp.id } })).rating).toBe(5);
 });
