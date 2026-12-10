@@ -7,7 +7,7 @@ import { HeroCarousel } from './hero-carousel';
 import { HeroPointer } from './hero-pointer';
 
 /**
- * Home hero: the headline, sentence and one action (the quote CTA lives in the header) beside a photo carousel of every
+ * Home hero: the headline, sentence and two actions (projects, then gallery; the quote CTA lives in the header) beside a photo carousel of every
  * hero slide (HeroCarousel) seen through an arched window, inside a small botanical garden of
  * drawn leaves, flowers, a fern, a branch and a vine on three depth layers.
  * All motion is CSS (app/globals.css, "Botanical hero"):
@@ -101,6 +101,9 @@ export function BotanicalHero({ title, lead, photos }: { title: string; lead?: s
           <div className="bh-rise mt-2 flex flex-wrap gap-3" style={{ '--at': '900ms' } as CSSProperties}>
             <Button asChild data-magnetic>
               <Link href="/projects" className="no-underline">See our projects</Link>
+            </Button>
+            <Button asChild variant="secondary" data-magnetic>
+              <Link href="/gallery" className="no-underline">View gallery</Link>
             </Button>
           </div>
         </div>

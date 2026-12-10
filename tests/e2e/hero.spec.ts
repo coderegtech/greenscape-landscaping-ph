@@ -10,8 +10,9 @@ test('headline, sentence and action are present and work; decorations are hidden
   const decos = page.locator('[data-hero] .bh-deco');
   expect(await decos.count()).toBeGreaterThan(6);
   expect(await decos.evaluateAll((els) => els.every((e) => e.getAttribute('aria-hidden') === 'true'))).toBe(true);
-  // The quote CTA is in the header only; the hero keeps one action.
+  // The quote CTA is in the header only; the hero links to projects and the gallery.
   await expect(page.locator('[data-hero]').getByRole('link', { name: 'Request a quote' })).toHaveCount(0);
+  await expect(page.locator('[data-hero]').getByRole('link', { name: 'View gallery' })).toHaveAttribute('href', '/gallery');
   await page.locator('[data-hero]').getByRole('link', { name: 'See our projects' }).click();
   await expect(page).toHaveURL(`${WEB}/projects`);
 });
@@ -101,6 +102,18 @@ test.describe('photo carousel in the window', () => {
     await page.clock.runFor(12_000);
     await expect(slides(page).nth(1)).toHaveAttribute('aria-hidden', 'false');
     await expect(carousel.getByRole('button', { name: 'Play slideshow' })).toBeVisible();
+  });
+
+  test('magnifier: Enter zooms the photo, Escape returns it', async ({ page }) => {
+    await page.goto(`${WEB}/`);
+    const zoom = page.getByRole('button', { name: 'Magnify photo' });
+    await expect(async () => { // retried until hydration has attached the handlers
+      await zoom.press('Enter');
+      await expect(zoom).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+    }).toPass();
+    await expect(slides(page).nth(0).locator('img')).toHaveCSS('scale', '2.2');
+    await zoom.press('Escape');
+    await expect(zoom).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('reduced motion: no auto-play until the visitor presses play', async ({ browser }) => {
