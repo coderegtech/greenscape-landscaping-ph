@@ -17,6 +17,7 @@ and deployment pages explain how it works underneath.
 | Portal | Guide | Pages |
 |---|---|---|
 | Customer website (`apps/web`, :3000) | [customer/README.md](customer/README.md) | [Home and content pages](customer/site-pages.md) · [Services, projects, gallery](customer/services-projects-gallery.md) · [Shop, cart, checkout](customer/shop.md) · [Sign-in and account](customer/account.md) |
+| Developer console (`apps/developer`, :3003) | [developer/portal.md](developer/portal.md) | Super admin only |
 | Employee portal (`apps/employee`, :3002) | [employee/README.md](employee/README.md) | [All portal pages](employee/portal.md) · [Attendance rules](employee/attendance-system.md) |
 | Admin console (`apps/admin`, :3001) | [admin/README.md](admin/README.md) | [Sign-in, dashboard, analytics, notifications](admin/console.md) · [Commerce](admin/commerce.md) · [CMS](admin/cms.md) · [HR and attendance](admin/hr.md) · [Users, roles, system](admin/system.md) |
 

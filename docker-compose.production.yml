@@ -39,7 +39,8 @@ services:
       WEB_URL: ${WEB_URL:?set WEB_URL}
       ADMIN_URL: ${ADMIN_URL:?set ADMIN_URL}
       EMPLOYEE_URL: ${EMPLOYEE_URL:?set EMPLOYEE_URL}
-      CORS_ORIGINS: ${WEB_URL},${ADMIN_URL},${EMPLOYEE_URL}
+      DEVELOPER_URL: ${DEVELOPER_URL:?set DEVELOPER_URL}
+      CORS_ORIGINS: ${WEB_URL},${ADMIN_URL},${EMPLOYEE_URL},${DEVELOPER_URL}
       CACHE_PREFIX: gs:prod
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
@@ -113,6 +114,22 @@ services:
       start_period: 20s
       retries: 3
 
+  developer:
+    build: { context: ., target: developer, args: *public-build }
+    image: greenscape/developer:${TAG:-latest}
+    init: true
+    restart: unless-stopped
+    mem_limit: 512m
+    stop_grace_period: 20s
+    depends_on: { api: { condition: service_healthy } }
+    environment: *frontend-env
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3003/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -122,12 +139,13 @@ services:
       WEB_HOST: ${WEB_HOST:?set WEB_HOST}
       ADMIN_HOST: ${ADMIN_HOST:?set ADMIN_HOST}
       EMPLOYEE_HOST: ${EMPLOYEE_HOST:?set EMPLOYEE_HOST}
+      DEVELOPER_HOST: ${DEVELOPER_HOST:?set DEVELOPER_HOST}
       API_HOST: ${API_HOST:?set API_HOST}
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on: [web, admin, employee, api]
+    depends_on: [web, admin, employee, developer, api]
 
 volumes:
   caddy_data: {}

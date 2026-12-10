@@ -1,5 +1,10 @@
 # Monitoring
 
+## System status
+
+Health, error and refusal counts, webhook and push-job failures are in the
+[developer console](../developer/portal.md) (super admin only).
+
 ## Admin → Audit log (`audit.read`: super admin and admin)
 
 `GET /v1/admin/audit`, shown at `/audit`: every audited change, newest first, 50 per page, filterable by action prefix

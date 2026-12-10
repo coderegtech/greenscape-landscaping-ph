@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # One Dockerfile for every service. Build from the repo root, one target each:
-#   docker build --target api .   (also: web, admin, employee, migrate)
+#   docker build --target api .   (also: web, admin, employee, developer, migrate)
 # NEXT_PUBLIC_* are build args (baked into the bundles); secrets are runtime env only.
 
 FROM node:24-bookworm-slim AS base
@@ -15,6 +15,7 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/admin/package.json apps/admin/
 COPY apps/employee/package.json apps/employee/
+COPY apps/developer/package.json apps/developer/
 COPY packages/auth/package.json packages/auth/
 COPY packages/cache/package.json packages/cache/
 COPY packages/config/package.json packages/config/
@@ -60,6 +61,9 @@ RUN pnpm --filter @greenscape/admin build && rm -rf apps/admin/.next/cache
 
 FROM frontend-build AS employee-build
 RUN pnpm --filter @greenscape/employee build && rm -rf apps/employee/.next/cache
+
+FROM frontend-build AS developer-build
+RUN pnpm --filter @greenscape/developer build && rm -rf apps/developer/.next/cache
 
 # ================= runtime targets (from base, not from a build stage) =================
 
@@ -126,3 +130,17 @@ EXPOSE 3002
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3002/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3002"]
+
+FROM base AS developer
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts --filter "@greenscape/developer..."
+COPY apps/developer/package.json apps/developer/next.config.ts apps/developer/
+COPY apps/developer/lib apps/developer/lib
+COPY packages packages
+COPY --from=developer-build --chown=node:node /app/apps/developer/.next apps/developer/.next
+USER node
+WORKDIR /app/apps/developer
+EXPOSE 3003
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3003/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3003"]

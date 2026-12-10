@@ -18,6 +18,7 @@ The automated path is documented under `docs/deployment/`: the deployment-only `
 | Website | `apps/web/Dockerfile` | `web`, port 3000 | `GET /api/health` |
 | Admin | `apps/admin/Dockerfile` | `admin`, port 3001 | `GET /api/health` |
 | Employee portal | `apps/employee/Dockerfile` | `employee`, port 3002 | `GET /api/health` |
+| Developer console | `apps/developer/Dockerfile` | `developer`, port 3003 | `GET /api/health` |
 | Postgres 17, MongoDB, Redis 7 | official images | internal network only | compose health checks |
 | Supabase (Auth, Storage) | hosted project | | Supabase status |
 

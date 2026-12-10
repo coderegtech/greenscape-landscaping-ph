@@ -11,6 +11,10 @@
 	encode zstd gzip
 	reverse_proxy employee:3002
 }
+{$DEVELOPER_HOST} {
+	encode zstd gzip
+	reverse_proxy developer:3003
+}
 # The API also serves the Socket.IO websocket; reverse_proxy upgrades it transparently.
 {$API_HOST} {
 	reverse_proxy api:4000
