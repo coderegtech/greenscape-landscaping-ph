@@ -4,7 +4,6 @@ import { useOnline } from '@greenscape/ui/components/offline';
 import { toast } from '@greenscape/ui/components/sonner';
 import { StatusPill, type Tone } from '@greenscape/ui/layout/dashboard';
 import { playFeedback } from '@greenscape/ui/notifications/sound-manager';
-import { useOnline } from '@greenscape/ui/pwa/client';
 import { CircleAlert, CircleCheck, CircleDot, Clock, Leaf, LogIn, LogOut, TimerReset } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
 import { clockForm } from '@/app/actions';
@@ -49,7 +48,6 @@ export function ClockCard({ today: t, correctionPending = false }: { today: Toda
   const [state, action, pending] = useActionState(clockForm, null);
   // A selfie belongs to the punch it was taken for: after each punch (a new `state`) it no longer counts.
   const [photo, setPhoto] = useState<{ after: typeof state; id: string } | null>(null);
-  const online = useOnline();
   const photoId = photo && photo.after === state ? photo.id : null;
   const selfieKey = state?.ok ? state.at : 'first'; // fresh camera field after each punch
   const elapsed = t.since && now ? Math.max(0, Math.floor((now.getTime() - Date.parse(t.since)) / 60_000)) : null;
