@@ -49,18 +49,14 @@ self.addEventListener('notificationclick', (event) => {
     if (u.origin === self.location.origin) url = u; // never open a foreign address from a push
   } catch {}
   event.waitUntil((async () => {
-    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const mine = wins.filter((w) => new URL(w.url).origin === self.location.origin);
-    const open = mine.find((w) => w.url === url.href) || mine[0];
-    if (open) {
-      try {
-        await open.focus();
-        if (open.url === url.href) return;
-        // Rejects for a tab this worker does not control: open the page instead of leaving the person elsewhere.
-        if (await open.navigate(url.href)) return;
-      } catch {}
-    }
-    await self.clients.openWindow(url.href);
+    // A click allows one focus() or openWindow(), so the target is chosen before touching any window.
+    const there = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((w) => w.url === url.href);
+    if (there) return there.focus();
+    // Only a tab this worker controls can be navigated.
+    const [tab] = await self.clients.matchAll({ type: 'window' });
+    if (!tab) return self.clients.openWindow(url.href);
+    await tab.focus();
+    await tab.navigate(url.href).catch(() => {});
   })());
 });
 `;

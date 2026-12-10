@@ -2,7 +2,7 @@ import { BroadcastBody, categoriesFor, Href, NotificationListQuery, PreferenceUp
 import { describe, expect, it, vi } from 'vitest';
 import { readEnv } from '../../apps/api/src/config/env.ts';
 import { createEventBus } from '../../apps/api/src/lib/events.ts';
-import { backoffMs, classifyPushError, decodeCursor, effectivePreference, encodeCursor, pushBody, pushOptions } from '../../apps/api/src/modules/notifications/logic.ts';
+import { backoffMs, classifyPushError, decodeCursor, effectivePreference, encodeCursor, pushBody, pushOptions, pushTitle } from '../../apps/api/src/modules/notifications/logic.ts';
 
 describe('retry backoff', () => {
   it('doubles from 30 s and caps at one hour', () => {
@@ -20,6 +20,8 @@ describe('lock-screen text', () => {
   it('never repeats what someone wrote, and keeps the plain notices', () => {
     expect(pushBody('message.from_customer', 'my gate code is 1234')).not.toContain('1234');
     expect(pushBody('leave.rejected', 'Note: medical')).not.toContain('medical');
+    expect(pushTitle('message.from_customer', 'New message from ana@example.com')).toBe('New customer message');
+    expect(pushTitle('leave.requested', 'Leave request from Ana Cruz')).not.toContain('Ana');
     expect(pushBody('order.fulfillment', 'Order GS-1: shipped.')).toBe('Order GS-1: shipped.');
   });
 });

@@ -3,7 +3,7 @@
 // the lease expire and the row is picked up again, and several API instances can run workers without double-sending.
 import webpush from 'web-push';
 import type { Deps } from '../../lib/deps.ts';
-import { MAX_PUSH_ATTEMPTS, MAX_SUBSCRIPTION_FAILURES, PUSH_LEASE_MS, backoffMs, classifyPushError, pushBody, pushOptions } from './logic.ts';
+import { MAX_PUSH_ATTEMPTS, MAX_SUBSCRIPTION_FAILURES, PUSH_LEASE_MS, backoffMs, classifyPushError, pushBody, pushOptions, pushTitle } from './logic.ts';
 
 type PushDeps = Pick<Deps, 'db' | 'redis' | 'env' | 'log'>;
 
@@ -38,7 +38,7 @@ export function createPushWorker(deps: PushDeps, send?: PushSender) {
       return void (await db.notificationDelivery.update({ where: { id }, data: { status: 'SENT', failureReason: 'skipped: already read or expired' } }));
     }
     const p = n.payload as { href?: string; image?: string } | null;
-    const body = JSON.stringify({ id: n.id, title: n.title, body: pushBody(n.type, n.message), url: p?.href ?? '/', image: p?.image, tag: n.id, type: n.type, category: n.category, priority: n.priority, timestamp: n.createdAt.getTime() });
+    const body = JSON.stringify({ id: n.id, title: pushTitle(n.type, n.title), body: pushBody(n.type, n.message), url: p?.href ?? '/', image: p?.image, tag: n.id, type: n.type, category: n.category, priority: n.priority, timestamp: n.createdAt.getTime() });
     let outcome: ReturnType<typeof classifyPushError>;
     try {
       await sendPush({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, body, pushOptions(n.priority));

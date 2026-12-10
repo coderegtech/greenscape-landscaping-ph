@@ -4,17 +4,24 @@ import { swSource } from '../../packages/ui/src/notifications/sw.ts';
 
 const ORIGIN = 'https://app.example.test';
 
-interface Win { url: string; focused?: boolean; visibilityState?: string; focus: () => Promise<void>; navigate: (u: string) => Promise<unknown> }
+interface Win { url: string; controlled?: boolean; focused?: boolean; visibilityState?: string; focus: () => Promise<void>; navigate: (u: string) => Promise<unknown> }
 const win = (path: string, over: Partial<Win> = {}): Win => ({ url: ORIGIN + path, focus: vi.fn(async () => {}), navigate: vi.fn(async () => ({})), ...over });
 
 function worker(wins: Win[] = [], endpoint = 'https://fcm.googleapis.com/x') {
   const handlers: Record<string, (e: unknown) => void> = {};
   const shown: [string, any][] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
-  const openWindow = vi.fn(async () => {});
+  // The browser's rule: one focus() or openWindow() per click.
+  let used = false;
+  const spend = () => { if (used) throw new Error('InvalidAccessError'); used = true; };
+  const openWindow = vi.fn(async () => spend());
+  for (const w of wins) {
+    const focus = w.focus;
+    w.focus = vi.fn(async () => { spend(); await focus(); });
+  }
   const self = {
     location: { origin: ORIGIN },
     addEventListener: (name: string, fn: (e: unknown) => void) => void (handlers[name] = fn),
-    clients: { matchAll: async () => wins, openWindow },
+    clients: { matchAll: async (o: { includeUncontrolled?: boolean }) => wins.filter((w) => o.includeUncontrolled || w.controlled !== false), openWindow },
     registration: { showNotification: async (t: string, o: unknown) => void shown.push([t, o]), pushManager: { getSubscription: async () => ({ endpoint }) } },
   };
   new Function('self', swSource())(self);
@@ -24,7 +31,10 @@ function worker(wins: Win[] = [], endpoint = 'https://fcm.googleapis.com/x') {
     await done;
   };
   const push = (raw: string) => fire('push', { data: { json: () => JSON.parse(raw), text: () => raw } });
-  const click = (url: string, action = '') => fire('notificationclick', { action, notification: { close: vi.fn(), data: { url } } });
+  const click = (url: string, action = '') => {
+    used = false;
+    return fire('notificationclick', { action, notification: { close: vi.fn(), data: { url } } });
+  };
   return { push, click, shown, openWindow };
 }
 
@@ -67,7 +77,7 @@ describe('notification click', () => {
 
   it('prefers the tab already on the route and does not reload it', async () => {
     const other = win('/');
-    const there = win('/leave');
+    const there = win('/leave', { controlled: false });
     const w = worker([other, there]);
     await w.click('/leave');
     expect(there.focus).toHaveBeenCalled();
@@ -75,8 +85,8 @@ describe('notification click', () => {
     expect(other.focus).not.toHaveBeenCalled();
   });
 
-  it('opens a window when there is none, or the open one cannot be navigated', async () => {
-    for (const wins of [[], [win('/', { navigate: vi.fn(async () => Promise.reject(new TypeError('uncontrolled'))) })]]) {
+  it('opens a window, without focusing first, when there is no tab it can navigate', async () => {
+    for (const wins of [[], [win('/', { controlled: false })]]) {
       const w = worker(wins);
       await w.click('/leave');
       expect(w.openWindow).toHaveBeenCalledWith(`${ORIGIN}/leave`);

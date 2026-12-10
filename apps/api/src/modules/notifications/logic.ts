@@ -47,6 +47,7 @@ const PRIVATE_PUSH: Record<string, string> = {
   'inquiry.received': 'Open the console to read it.',
   'quotation.submitted': 'Open the console to see the details.',
   'quotation.assigned': 'Open the console to see the details.',
+  'leave.requested': 'Open the console to review it.',
   'leave.approved': 'Open your requests to see the details.',
   'leave.rejected': 'Open your requests to see the details.',
   'leave.declined': 'Open your requests to see the details.',
@@ -56,6 +57,15 @@ const PRIVATE_PUSH: Record<string, string> = {
   'order.paid.staff': 'Open the console to see it.',
 };
 export const pushBody = (type: string, message: string) => PRIVATE_PUSH[type] ?? message;
+
+// Titles that name a person (or fall back to their email).
+const PRIVATE_TITLE: Record<string, string> = {
+  'message.from_customer': 'New customer message',
+  'inquiry.received': 'New website message',
+  'leave.requested': 'New leave request',
+  'correction.requested': 'New time correction request',
+};
+export const pushTitle = (type: string, title: string) => PRIVATE_TITLE[type] ?? title;
 
 /** Web Push delivery hints: urgent items wake the device, low-priority ones wait for it. */
 export function pushOptions(priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT') {
