@@ -8,7 +8,7 @@ Screenshots taken as a synthetic super admin at 1440 × 900 and 390 × 844.
 ## Sign in, MFA, password
 
 **URLs** `/login`, `/mfa`, `/password` · **Access** public (sign-in), signed-in staff (MFA, password) · **Source**
-`apps/admin/app/login/`, `mfa/`, `password/`, `apps/admin/components/mfa-form.tsx`
+`apps/admin/app/login/`, `mfa/`, `password/`, `packages/ui/src/mfa-form.tsx`
 
 "Greenscape Admin": email and password only, no Google button and no registration (administrators create staff
 accounts at [Users](system.md#users)).

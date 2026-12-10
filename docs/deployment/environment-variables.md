@@ -38,7 +38,7 @@ Set in Dokploy's **Environment** tab of each service (or the platform's secret s
 | `REDIS_URL`, `CACHE_PREFIX` | x | | | | yes | `CACHE_PREFIX=gs:prod` |
 | `SUPABASE_URL` | x | | | | | |
 | `SUPABASE_SECRET_KEY` | x | | | | yes | Service role. API only, never a Next app |
-| `INTERNAL_API_KEY` | x | x | x | x | yes | Same random value (32+ characters) on all four |
+| `INTERNAL_API_KEY` | x | x | x | x | yes | Same random value (32+ characters) on all four, and on the developer console |
 | `REVALIDATE_SECRET` | x | x | | | yes | |
 | `PREVIEW_SECRET` | x | x | x | | yes | |
 | `WEB_URL` | x | x | x | x | | `https://greenscapelandscapingph.com` |
