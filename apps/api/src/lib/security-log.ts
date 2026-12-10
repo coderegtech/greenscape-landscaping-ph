@@ -49,7 +49,7 @@ export function logSecurity({ log, env }: Pick<Deps, 'log' | 'env'>, req: Reques
  * sent to Sentry) when a single client collects ALERT_THRESHOLD refusals within 5 minutes: credential stuffing, an
  * enumeration sweep, or a script probing staff routes. Counting uses Redis; if Redis is down, events are still logged.
  */
-export function securityEvents(deps: Pick<Deps, 'log' | 'env' | 'redis'>): RequestHandler {
+export function securityEvents(deps: Pick<Deps, 'log' | 'env' | 'redis' | 'events'>): RequestHandler {
   const name: Record<number, string> = { 401: 'security.unauthenticated', 403: 'security.forbidden', 429: 'security.rate_limited' };
   return (req, res, next) => {
     res.on('finish', () => {
@@ -65,6 +65,7 @@ export function securityEvents(deps: Pick<Deps, 'log' | 'env' | 'redis'>): Reque
           const alert = { ...e, event: 'security.alert', detail: { refusals: ALERT_THRESHOLD, windowSec: ALERT_WINDOW_SEC } };
           deps.log.error(alert, 'security.alert');
           Sentry.captureMessage('security.alert: repeated refused requests from one client', { level: 'warning', tags: { client: e.client }, extra: alert });
+          return deps.events.emit('security.alert', { client: e.client });
         })
         .catch(() => undefined);
     });

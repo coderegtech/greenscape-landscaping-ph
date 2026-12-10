@@ -27,6 +27,11 @@ export interface AppEvents {
   'schedule.changed': { scheduleId: string; employeeId?: string; effectiveFrom?: string };
   /** A day was closed without a clock-out: the employee should ask for a correction. */
   'attendance.incomplete': { recordId: string };
+  /** A payroll run was sent for approval, or approved or sent back. */
+  'payroll.submitted': { runId: string };
+  'payroll.decided': { runId: string };
+  /** One client collected many refused requests (lib/security-log.ts). `client` is a keyed hash. */
+  'security.alert': { client: string };
   'testimonial.submitted': { testimonialId: string; rating: number };
   /** A punch was recorded or an admin changed attendance. kind: clocked_in | clocked_out | edited | approved. */
   'attendance.changed': { employeeId?: string; kind: string };

@@ -5,12 +5,14 @@ API under `/v1/notifications`. Every route needs a verified Supabase token. The 
 | Route | |
 |---|---|
 | `GET /push/config` | `{ enabled, publicKey }`. |
-| `POST /push/subscriptions` | Body `{ app, deviceId, subscription: { endpoint, keys: { p256dh, auth } } }`, Zod-validated (`PushSubscriptionBody`). `admin` needs `admin.access` and `employee` needs `attendance.self`, otherwise 403. Idempotent. |
+| `POST /push/subscriptions` | Body `{ app, deviceId, subscription: { endpoint, keys: { p256dh, auth } } }`, Zod-validated (`PushSubscriptionBody`). `admin` needs `admin.access` and `employee` needs `attendance.self`, otherwise 403. Idempotent: this is also how a device is updated. The endpoint must be `https` on a public host name (no IP address, `localhost` or `.internal`/`.local`). 600/hour per user. |
+| `GET /push/subscriptions` | The caller's own devices: id, app, deviceId, endpoint, user agent, dates. Never the encryption keys. |
+| `DELETE /push/subscriptions/:id` | Removes one of the caller's devices; another user's id answers 404. |
 | `DELETE /push/subscriptions` | Body `{ endpoint }`. Deletes only the caller's own row. |
 | `POST /push/test?app=` | Test alert to the caller's own devices for that app. 409 with no device. 10/hour. |
 | `GET` / `PUT /preferences` | See [notification-preferences.md](notification-preferences.md). |
 
-No route lists devices: subscription endpoints and keys are never returned to a client.
+Encryption keys are never returned to a client.
 
 ## Lifecycle
 

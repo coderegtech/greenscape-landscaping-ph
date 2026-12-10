@@ -58,11 +58,21 @@ export const NotificationPreferenceItem = z.object({ category: Category, inApp: 
 export type NotificationPreferenceItem = z.infer<typeof NotificationPreferenceItem>;
 export const PreferenceUpdate = z.object({ preferences: z.array(NotificationPreferenceItem).min(1).max(CATEGORY_KEYS.length) });
 
+/** The server POSTs to this URL, so it must be a public host name: no IP addresses, localhost or internal names. */
+export const isPublicEndpoint = (url: string) => {
+  try {
+    const host = new URL(url).hostname.replace(/\.$/, '');
+    return host.includes('.') && !host.startsWith('[') && !/^[\d.]+$/.test(host) && !/\.(localhost|local|internal)$/.test(host);
+  } catch {
+    return false;
+  }
+};
+
 export const PushSubscriptionBody = z.object({
   app: z.enum(NOTIFICATION_APPS),
   deviceId: z.string().trim().min(8).max(100),
   subscription: z.object({
-    endpoint: z.string().url().max(2000).startsWith('https://'),
+    endpoint: z.string().url().max(2000).startsWith('https://').refine(isPublicEndpoint, 'Not a push service address'),
     keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(10).max(100) }),
   }),
 });

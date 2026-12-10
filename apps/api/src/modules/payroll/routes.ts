@@ -124,7 +124,7 @@ async function payslipPdf(run: { number: string; periodStart: Date; periodEnd: D
   return Buffer.from(await pdf.save());
 }
 
-export function payrollRoutes({ db }: Deps) {
+export function payrollRoutes({ db, events }: Deps) {
   const r = Router();
   const me = (res: Parameters<typeof currentAuth>[0]) => currentAuth(res).userId;
   /** Move a run from one status to the next only if it is still where we expect (two people clicking at once). */
@@ -196,6 +196,7 @@ export function payrollRoutes({ db }: Deps) {
       await move(tx, id, 'DRAFT', { status: 'SUBMITTED', submittedById: me(res), submittedAt: new Date(), decidedById: null, decidedAt: null, decisionNote: null }, 'Only a draft can be submitted.');
       await audit(tx, req, res, { action: 'payroll.run.submit', entityType: 'PayrollRun', entityId: id });
     });
+    await events.emit('payroll.submitted', { runId: id });
     res.json({ id, status: 'SUBMITTED' });
   });
 
@@ -210,6 +211,7 @@ export function payrollRoutes({ db }: Deps) {
       await move(tx, id, 'SUBMITTED', { status, decidedById: me(res), decidedAt: new Date(), decisionNote: note ?? null }, 'This payroll is not waiting for approval.');
       await audit(tx, req, res, { action: `payroll.run.${decision.toLowerCase()}`, entityType: 'PayrollRun', entityId: id, after: { status, note } });
     });
+    await events.emit('payroll.decided', { runId: id });
     res.json({ id, status });
   });
 
