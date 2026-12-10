@@ -11,7 +11,6 @@ test('super admin sets up the authenticator and sees the system overview', async
   await signIn(page, u.email);
   await expect(page.getByRole('heading', { name: 'System overview', exact: true })).toBeVisible();
   await expect(page.getByTestId('system-checks')).toContainText('PostgreSQL');
-  await page.setViewportSize({ width: 1440, height: 900 });
 });
 
 test('an administrator is refused', async ({ page }) => {
