@@ -1,7 +1,7 @@
 import { api } from '@greenscape/auth/api';
 import { PWA } from '@greenscape/ui/pwa/app';
 import { InstallApp } from '@greenscape/ui/pwa/client';
-import { HealthResponse, z } from '@greenscape/validation';
+import { z } from '@greenscape/validation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -16,7 +16,7 @@ const Notify = z.object({ saved: z.record(z.string(), z.array(z.string())).nulla
 export default async function SettingsPage() {
   const me = await getStaff();
   if (!me || !can(me, 'settings.read')) redirect('/');
-  const [n, health] = await Promise.all([api('/v1/admin/settings/notifications', Notify), api('/v1/health', HealthResponse).catch(() => null)]);
+  const n = await api('/v1/admin/settings/notifications', Notify);
   return (
     <div className="flex max-w-3xl flex-col gap-10">
       <h2 className="text-3xl">Settings</h2>
@@ -37,10 +37,6 @@ export default async function SettingsPage() {
       <section aria-labelledby="install" className="flex flex-col gap-3">
         <h3 id="install" className="text-xl">Install the app</h3>
         <InstallApp name={PWA.admin.name} />
-      </section>
-      <section aria-labelledby="status" className="flex flex-col gap-2 text-sm">
-        <h3 id="status" className="text-xl">System</h3>
-        {health ? <p className="text-ink-2">Version {health.version}, API {health.status}{Object.entries(health.checks).map(([k, c]) => `, ${k} ${c.ok ? 'ok' : 'down'}`).join('')}. Caches refresh by themselves when content changes.</p> : <p className="text-danger">API unreachable</p>}
       </section>
     </div>
   );

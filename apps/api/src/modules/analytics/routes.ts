@@ -52,7 +52,7 @@ export async function recordEvent({ db, log }: Pick<Deps, 'db' | 'log'>, metric:
 
 export function analyticsCollectRoutes(deps: Deps) {
   const { db, redis, env, log } = deps;
-  const own = [env.WEB_URL, env.ADMIN_URL, env.EMPLOYEE_URL].map((u) => new URL(u).hostname.replace(/^www\./, ''));
+  const own = [env.WEB_URL, env.ADMIN_URL, env.EMPLOYEE_URL, env.DEVELOPER_URL].map((u) => new URL(u).hostname.replace(/^www\./, ''));
   const secret = env.INTERNAL_API_KEY ?? env.SUPABASE_SECRET_KEY;
   const r = Router();
   r.post('/pageview', async (req: Request, res) => {

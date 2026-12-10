@@ -6,7 +6,7 @@ import { closeDeps, type Deps } from '../../apps/api/src/lib/deps.ts';
 import { testDeps } from './helpers.ts';
 import { TEST_PASSWORD, deleteAuthUsers, signedInUser } from './supabase.ts';
 
-// Phase 9b/10: system monitoring, the audit log viewer, and "sign out everywhere".
+// Phase 9b/10: system monitoring (developer console), the audit log viewer, and "sign out everywhere".
 const as = (t: string) => ({ Authorization: `Bearer ${t}` });
 const tag = `sys${Date.now()}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -48,6 +48,27 @@ afterAll(async () => {
   await deps.db.user.deleteMany({ where: { id: { in: ids } } });
   await deleteAuthUsers(authIds);
   await closeDeps(deps);
+});
+
+describe('system monitoring', () => {
+  it('is for super admins only', async () => {
+    await request(app).get('/v1/developer/system').expect(401);
+    await request(app).get('/v1/developer/system').set(as(t.content)).expect(403);
+    await request(app).get('/v1/developer/system').set(as(t.admin)).expect(403);
+  });
+
+  it('reports checks, a week of counters (refusals counted), jobs and webhooks', async () => {
+    const before = (await request(app).get('/v1/developer/system').set(as(t.super)).expect(200)).body;
+    expect(before.checks.postgres.ok).toBe(true);
+    expect(before.checks.mongo.ok).toBe(true);
+    expect(before.requests).toHaveLength(7);
+    expect(before.webhooks).toHaveProperty('failed7d');
+    expect(before.pushJobs).toHaveProperty('overdue');
+    await request(app).get('/v1/users').set(as(t.content)).expect(403);
+    await sleep(200); // counters are written when the response finishes
+    const after = (await request(app).get('/v1/developer/system').set(as(t.super)).expect(200)).body;
+    expect(after.requests.at(-1).s403).toBeGreaterThan(before.requests.at(-1).s403);
+  });
 });
 
 describe('sign out everywhere', () => {

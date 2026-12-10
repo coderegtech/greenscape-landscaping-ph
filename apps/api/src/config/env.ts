@@ -13,6 +13,7 @@ export const EnvSchema = z.object({
   WEB_URL: z.string().url().default('http://localhost:3000'),
   ADMIN_URL: z.string().url().default('http://localhost:3001'),
   EMPLOYEE_URL: z.string().url().default('http://localhost:3002'),
+  DEVELOPER_URL: z.string().url().default('http://localhost:3003'),
   // Mail: unset SMTP_URL logs messages instead of sending (dev without Mailpit).
   SMTP_URL: z.string().optional().or(z.literal('').transform(() => undefined)),
   MAIL_FROM: z.string().default('Greenscape Palawan <no-reply@greenscapelandscapingph.com>'),

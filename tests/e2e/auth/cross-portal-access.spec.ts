@@ -31,6 +31,7 @@ const MATRIX: [string, string, unknown, number, number, number, number, number][
   ['GET', '/v1/cms-admin/pages', undefined, 401, 403, 403, 200, 200],
   ['GET', '/v1/admin/overview', undefined, 401, 403, 403, 200, 200],
   ['GET', '/v1/admin/analytics', undefined, 401, 403, 403, 200, 200],
+  ['GET', '/v1/developer/system', undefined, 401, 403, 403, 403, 200],
   ['GET', '/v1/admin/audit', undefined, 401, 403, 403, 200, 200],
   ['GET', '/v1/shop-admin/inventory', undefined, 401, 403, 403, 200, 200],
 ];

@@ -25,7 +25,7 @@ export function MfaForm({ next }: { next: string }) {
       if (verified) return setStep({ kind: 'verify', factorId: verified.id });
       // A half-finished enrolment from an earlier visit can't be completed (its key was never shown again): start over.
       for (const f of data.all.filter((f) => f.factor_type === 'totp' && f.status === 'unverified')) await supabase.auth.mfa.unenroll({ factorId: f.id });
-      const res = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Greenscape admin ${new Date().toISOString().slice(0, 10)}` });
+      const res = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Greenscape ${new Date().toISOString().slice(0, 10)}` });
       if (res.error) return setStep({ kind: 'failed', message: 'Could not start authenticator setup. Reload the page to try again.' });
       setStep({ kind: 'enrol', factorId: res.data.id, qr: res.data.totp.qr_code, secret: res.data.totp.secret });
     })();

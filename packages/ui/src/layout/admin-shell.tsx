@@ -31,23 +31,23 @@ export interface AdminUser {
 
 const matches = (href: string, path: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 
-function Brand({ collapsed }: { collapsed?: boolean }) {
+function Brand({ app, collapsed }: { app: string; collapsed?: boolean }) {
   return (
     <Link href="/" className={cn('flex h-10 items-center gap-3 px-2 text-ink no-underline', collapsed && 'justify-center px-0')}>
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-signal text-signal-ink"><LogoMark className="w-6" /></span>
       <span className={cn('flex min-w-0 flex-col leading-tight', collapsed && 'sr-only')}>
         <span className="truncate text-base font-bold">Greenscape</span>
-        <span className="truncate text-xs text-muted">Admin console</span>
+        <span className="truncate text-xs text-muted">{app} console</span>
       </span>
     </Link>
   );
 }
 
-function NavList({ groups, path, collapsed, id, onNavigate }: { groups: AdminNavGroup[]; path: string; collapsed?: boolean; id: string; onNavigate?: () => void }) {
+function NavList({ app, groups, path, collapsed, id, onNavigate }: { app: string; groups: AdminNavGroup[]; path: string; collapsed?: boolean; id: string; onNavigate?: () => void }) {
   // The longest matching link wins, so /employees/schedules does not also light up /employees.
   const active = groups.flatMap((g) => g.items).filter((i) => matches(i.href, path)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label="Admin" className={cn('flex flex-col', collapsed ? 'items-center gap-3' : 'gap-6')}>
+    <nav aria-label={app} className={cn('flex flex-col', collapsed ? 'items-center gap-3' : 'gap-6')}>
       {groups.map((g) => (
         <div key={g.title} role="group" aria-label={g.title} className="flex w-full flex-col">
           <p aria-hidden className={cn('px-3 pb-2 text-[0.6875rem] font-semibold tracking-[0.08em] text-muted uppercase', collapsed && 'mx-auto mb-3 h-px w-8 overflow-hidden bg-rule p-0 text-transparent')}>{g.title}</p>
@@ -143,7 +143,7 @@ function ProfileMenu({ user, children }: { user: AdminUser; children?: ReactNode
  * screens, a top bar with the page title, actions and the account menu, and a content column capped at 96rem.
  * Callers filter `groups` by the user's permissions; `account` is the content of the account menu (links, sign out).
  */
-export function AdminShell({ groups, title, user, account, actions, children }: { groups: AdminNavGroup[]; title: string; user: AdminUser; account?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+export function AdminShell({ app = 'Admin', groups, title, user, account, actions, children }: { app?: string; groups: AdminNavGroup[]; title: string; user: AdminUser; account?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const path = usePathname() ?? '/';
   const [nav, setNav] = useStored('gs-admin-nav', 'open');
   const collapsed = nav === 'rail';
@@ -161,11 +161,11 @@ export function AdminShell({ groups, title, user, account, actions, children }: 
           data-testid="sidebar"
         >
           <div className={cn('shrink-0 px-3 pt-4 pb-3', collapsed && 'px-0')}>
-            <Brand collapsed={collapsed} />
+            <Brand app={app} collapsed={collapsed} />
           </div>
           {/* Only the links scroll; the padding keeps the active pill, its bar and the badges clear of the clip edge. */}
           <div className={cn('gs-scroll-dark min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-3', collapsed && 'px-0 [scrollbar-gutter:stable_both-edges]')}>
-            <NavList groups={groups} path={path} collapsed={collapsed} id="side" />
+            <NavList app={app} groups={groups} path={path} collapsed={collapsed} id="side" />
           </div>
           <div className={cn('flex shrink-0 items-center gap-3 border-t border-rule p-3', collapsed && 'justify-center px-0')} data-testid="staff-identity">
             <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-bold text-ink ring-1 ring-rule">{initials(user.name)}</span>
@@ -184,10 +184,10 @@ export function AdminShell({ groups, title, user, account, actions, children }: 
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="band-sidebar gs-scroll-dark w-[min(18rem,100vw)] gap-6 overflow-y-auto border-r-0 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-                <SheetTitle className="sr-only">Greenscape Admin</SheetTitle>
-                <SheetDescription className="sr-only">Admin navigation</SheetDescription>
-                <Brand />
-                <NavList groups={groups} path={path} id="drawer" onNavigate={() => setDrawer(false)} />
+                <SheetTitle className="sr-only">Greenscape {app}</SheetTitle>
+                <SheetDescription className="sr-only">{app} navigation</SheetDescription>
+                <Brand app={app} />
+                <NavList app={app} groups={groups} path={path} id="drawer" onNavigate={() => setDrawer(false)} />
               </SheetContent>
             </Sheet>
             <Button variant="ghost" size="icon-sm" className="hidden lg:inline-flex" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={() => setNav(collapsed ? 'open' : 'rail')} data-testid="sidebar-toggle">
