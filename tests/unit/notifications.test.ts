@@ -2,7 +2,7 @@ import { BroadcastBody, categoriesFor, Href, NotificationListQuery, PreferenceUp
 import { describe, expect, it, vi } from 'vitest';
 import { readEnv } from '../../apps/api/src/config/env.ts';
 import { createEventBus } from '../../apps/api/src/lib/events.ts';
-import { backoffMs, classifyPushError, decodeCursor, effectivePreference, encodeCursor, pushOptions } from '../../apps/api/src/modules/notifications/logic.ts';
+import { backoffMs, classifyPushError, decodeCursor, effectivePreference, encodeCursor, pushBody, pushOptions } from '../../apps/api/src/modules/notifications/logic.ts';
 
 describe('retry backoff', () => {
   it('doubles from 30 s and caps at one hour', () => {
@@ -13,6 +13,14 @@ describe('retry backoff', () => {
   it('jitters within ±20%', () => {
     expect(backoffMs(3, 0)).toBe(96_000);
     expect(backoffMs(3, 1)).toBe(144_000);
+  });
+});
+
+describe('lock-screen text', () => {
+  it('never repeats what someone wrote, and keeps the plain notices', () => {
+    expect(pushBody('message.from_customer', 'my gate code is 1234')).not.toContain('1234');
+    expect(pushBody('leave.rejected', 'Note: medical')).not.toContain('medical');
+    expect(pushBody('order.fulfillment', 'Order GS-1: shipped.')).toBe('Order GS-1: shipped.');
   });
 });
 

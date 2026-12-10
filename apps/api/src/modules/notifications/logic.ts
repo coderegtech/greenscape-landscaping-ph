@@ -40,6 +40,23 @@ export function decodeCursor(cursor: string): { createdAt: Date; id: string } | 
   return i > 0 && !Number.isNaN(createdAt.getTime()) && /^[0-9a-f-]{36}$/.test(id) ? { createdAt, id } : null;
 }
 
+// A push can show on a locked screen: types whose inbox text quotes what someone wrote, or an amount, push this instead.
+const PRIVATE_PUSH: Record<string, string> = {
+  'message.from_customer': 'Open the console to read it.',
+  'message.from_staff': 'Open your messages to read it.',
+  'inquiry.received': 'Open the console to read it.',
+  'quotation.submitted': 'Open the console to see the details.',
+  'quotation.assigned': 'Open the console to see the details.',
+  'leave.approved': 'Open your requests to see the details.',
+  'leave.rejected': 'Open your requests to see the details.',
+  'leave.declined': 'Open your requests to see the details.',
+  'leave.cancelled': 'Open your requests to see the details.',
+  'correction.requested': 'Open the console to review it.',
+  'order.cancelled': 'Open your order to see why.',
+  'order.paid.staff': 'Open the console to see it.',
+};
+export const pushBody = (type: string, message: string) => PRIVATE_PUSH[type] ?? message;
+
 /** Web Push delivery hints: urgent items wake the device, low-priority ones wait for it. */
 export function pushOptions(priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT') {
   return priority === 'URGENT' || priority === 'HIGH'
