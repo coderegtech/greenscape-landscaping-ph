@@ -77,6 +77,14 @@ another; clock in and watch the row change.
 
 ---
 
+## My attendance
+
+**URL** `/my-attendance` · **Permission** `attendance.self` (administrators; other staff once they have an employee record)
+
+Console users clock in and out here with the same rules, records and selfie policy as the employee portal, and see
+their last 30 days. To be paid for those hours they need an employee record saved with their sign-in email (which links
+the account) and a daily rate under Payroll. Corrections and leave are filed from the employee portal.
+
 ## Leave
 
 **URLs** `/leave`, `/leave/balances`, `/leave/settings` · **Source** `apps/admin/app/(console)/leave/`,

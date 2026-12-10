@@ -14,6 +14,7 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
       { label: 'Dashboard', href: '/', permission: 'admin.access', ready: true, icon: 'dashboard' },
       { label: 'Analytics', href: '/analytics', permission: 'analytics.read', ready: true, icon: 'analytics' },
       { label: 'Notifications', href: '/notifications', permission: 'admin.access', ready: true, icon: 'notifications' },
+      { label: 'My attendance', href: '/my-attendance', permission: 'attendance.self', ready: true, icon: 'attendance' },
     ],
   },
   {

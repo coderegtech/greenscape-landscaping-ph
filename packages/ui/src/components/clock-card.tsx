@@ -1,14 +1,15 @@
 'use client';
-import { Button } from '@greenscape/ui/components/button';
-import { useOnline } from '@greenscape/ui/components/offline';
-import { toast } from '@greenscape/ui/components/sonner';
-import { StatusPill, type Tone } from '@greenscape/ui/layout/dashboard';
-import { playFeedback } from '@greenscape/ui/notifications/sound-manager';
-import { useOnline } from '@greenscape/ui/pwa/client';
+// Clock in/out for whoever is signed in (employee portal and admin console). Each app passes its own server actions.
+import { Button } from './button';
+import { useOnline } from './offline';
+import { toast } from './sonner';
+import { StatusPill, type Tone } from '../layout/dashboard';
+import { playFeedback } from '../notifications/sound-manager';
 import { CircleAlert, CircleCheck, CircleDot, Clock, Leaf, LogIn, LogOut, TimerReset } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
-import { clockForm } from '@/app/actions';
-import { SelfieField } from './selfie';
+import { SelfieField, type UploadSlot } from './selfie';
+
+export type ClockState = { ok: true; type: 'IN' | 'OUT'; at: string } | { ok: false; error: string } | null;
 
 export interface Today {
   employee: { name: string; employeeNo: string };
@@ -43,13 +44,12 @@ function standing(t: Today, correctionPending: boolean): { tone: Tone; label: st
   return { tone: 'gray', label: 'Not clocked in', icon: <CircleDot aria-hidden /> };
 }
 
-export function ClockCard({ today: t, correctionPending = false }: { today: Today; correctionPending?: boolean }) {
+export function ClockCard({ today: t, punch, uploadSlot, app, correctionPending = false }: { today: Today; punch: (prev: ClockState, form: FormData) => Promise<ClockState>; uploadSlot: UploadSlot; app: 'employee' | 'admin'; correctionPending?: boolean }) {
   const now = useNow();
   const online = useOnline(); // a punch is only ever recorded by the server: offline, the button is off, nothing is queued
-  const [state, action, pending] = useActionState(clockForm, null);
+  const [state, action, pending] = useActionState(punch, null);
   // A selfie belongs to the punch it was taken for: after each punch (a new `state`) it no longer counts.
   const [photo, setPhoto] = useState<{ after: typeof state; id: string } | null>(null);
-  const online = useOnline();
   const photoId = photo && photo.after === state ? photo.id : null;
   const selfieKey = state?.ok ? state.at : 'first'; // fresh camera field after each punch
   const elapsed = t.since && now ? Math.max(0, Math.floor((now.getTime() - Date.parse(t.since)) / 60_000)) : null;
@@ -57,8 +57,8 @@ export function ClockCard({ today: t, correctionPending = false }: { today: Toda
   useEffect(() => {
     if (!state) return;
     if (state.ok) toast.success(`Clocked ${state.type === 'IN' ? 'in' : 'out'} at ${time(state.at)}`);
-    void playFeedback('employee', state.ok ? 'success' : 'error');
-  }, [state]);
+    void playFeedback(app, state.ok ? 'success' : 'error');
+  }, [state, app]);
   const needsPhoto = t.selfie.mode === 'required' && !photoId;
   const s = standing(t, correctionPending);
   const parts = now ? new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Manila' }).formatToParts(now) : null;
@@ -104,7 +104,7 @@ export function ClockCard({ today: t, correctionPending = false }: { today: Toda
       <form action={action} className="flex flex-col gap-3 p-5 md:p-8">
         <input type="hidden" name="type" value={t.clockedIn ? 'OUT' : 'IN'} />
         {photoId && <input type="hidden" name="photoId" value={photoId} />}
-        {t.selfie.mode !== 'off' && <SelfieField key={selfieKey} mode={t.selfie.mode} retentionDays={t.selfie.retentionDays} onReady={(id) => setPhoto(id ? { after: state, id } : null)} />}
+        {t.selfie.mode !== 'off' && <SelfieField key={selfieKey} uploadSlot={uploadSlot} mode={t.selfie.mode} retentionDays={t.selfie.retentionDays} onReady={(id) => setPhoto(id ? { after: state, id } : null)} />}
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" loading={pending} disabled={needsPhoto || !online} size="md" className="h-16 w-full px-10 text-lg sm:w-auto sm:min-w-56" variant={t.clockedIn ? 'secondary' : 'primary'}>
             {t.clockedIn ? <LogOut aria-hidden className="size-5" /> : <LogIn aria-hidden className="size-5" />}
