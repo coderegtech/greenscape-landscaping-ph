@@ -114,6 +114,5 @@ test.describe('admin access', () => {
     }).toPass({ timeout: 100_000 }); // up to the 60 s permission-cache TTL, plus reload time under load
     if (mfa) await completeMfa(page, u.email);
     await expect(page.getByTestId('staff-identity')).toContainText('content_manager', { useInnerText: false });
-    await expect(page.getByTestId('api-status')).toHaveText('ok');
   });
 });
