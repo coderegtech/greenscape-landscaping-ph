@@ -6,7 +6,7 @@ corrections, leave and the attendance report. The employee's side: [employee por
 
 **Permissions** `employees.read` / `employees.manage`, `attendance.read` / `attendance.manage` / `attendance.approve`,
 `leave.read` / `leave.approve`, `reports.attendance`. Built-in role: `hr_manager`. **Nobody approves their own
-records or leave**, whatever their role. No payroll (D5).
+records or leave**, whatever their role. Pay: [payroll](executive.md#payroll).
 
 Screenshots: the employees are the synthetic sample staff (`pnpm staff:seed`, `@sample.greenscape.local`) plus the
 capture run's own demo employee.

@@ -13,14 +13,15 @@ health. What each person sees is decided by their permissions, checked by the AP
 | Guide | Sidebar group | Routes |
 |---|---|---|
 | [Sign-in, dashboard, analytics, notifications](console.md) | Overview | `/login`, `/mfa`, `/password`, `/`, `/analytics`, `/notifications` |
+| [Executive](executive.md) | Executive | `/approvals`, `/projects`, `/calendar`, `/workload`, `/payroll`, `/finance`, `/performance`, `/reports` |
 | [Commerce](commerce.md) | Business | `/orders`, `/products`, `/inventory`, `/customers`, `/quotations`, `/messages`, `/reports/sales`, `/settings/delivery` |
 | [CMS](cms.md) | Content | `/cms`, `/cms/[type]`, `/cms/[type]/new`, `/cms/[type]/[slug]`, `/cms/gallery`, `/cms/testimonials`, `/cms/faqs`, `/cms/site` |
-| [HR and attendance](hr.md) | Workforce | `/employees`, `/employees/new`, `/employees/[id]`, `/employees/schedules`, `/attendance`, `/attendance/employee/[id]`, `/attendance/corrections`, `/leave`, `/leave/balances`, `/leave/settings`, `/reports/attendance` |
+| [HR and attendance](hr.md) | Workforce | `/employees`, `/employees/new`, `/employees/[id]`, `/employees/schedules`, `/attendance`, `/attendance/employee/[id]`, `/attendance/corrections`, `/my-attendance`, `/leave`, `/leave/balances`, `/leave/settings`, `/reports/attendance` |
 | [Users, roles and system](system.md) | Administration | `/users`, `/users/roles`, `/users/roles/[key]`, `/settings`, `/audit`, `/assistant`, `/assistant/knowledge` |
 
 ## Shell
 
-- **Sidebar** with five groups (Overview, Business, Content, Workforce, Administration). Items are filtered by
+- **Sidebar** with six groups (Overview, Executive, Business, Content, Workforce, Administration). Items are filtered by
   permission (`apps/admin/lib/nav.ts`): a menu entry exists only when the person may open it. Badges show work
   waiting (orders to send, low stock, new quotations, unread messages, testimonials to moderate, corrections, leave).
 - **Header**: notification bell with unread count and dropdown, sound toggle, live-connection status, account menu

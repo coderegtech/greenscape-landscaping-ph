@@ -12,12 +12,14 @@ const DOCS = [
   ['customer', /^\/(shop|cart|checkout|orders)/, 'docs/customer/shop.md'],
   ['customer', /^\/(services|projects|gallery)/, 'docs/customer/services-projects-gallery.md'],
   ['customer', /^\/$|^\/(about|stories|testimonials|faq|contact|quote|delivery-policy|privacy|design|\[slug\])/, 'docs/customer/site-pages.md'],
+  ['customer', /^\/cms-preview/, 'docs/admin/cms.md'],
   ['employee', /./, 'docs/employee/portal.md'],
   ['developer', /./, 'docs/developer/portal.md'],
   ['admin', /^\/(login|mfa|password)$|^\/$|^\/(analytics|notifications)/, 'docs/admin/console.md'],
   ['admin', /^\/(orders|products|inventory|customers|quotations|messages|reports\/sales|settings\/delivery)/, 'docs/admin/commerce.md'],
   ['admin', /^\/cms/, 'docs/admin/cms.md'],
-  ['admin', /^\/(employees|attendance|leave|reports\/attendance)/, 'docs/admin/hr.md'],
+  ['admin', /^\/(employees|attendance|my-attendance|leave|reports\/attendance)/, 'docs/admin/hr.md'],
+  ['admin', /^\/(approvals|projects|calendar|workload|payroll|finance|performance)|^\/reports$/, 'docs/admin/executive.md'],
   ['admin', /^\/(users|settings|audit|assistant)/, 'docs/admin/system.md'],
 ];
 
