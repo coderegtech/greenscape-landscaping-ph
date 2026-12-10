@@ -54,7 +54,7 @@ Notifications flow one way (server → browser); the browser's own actions are o
 | `DELETE /:id`, `DELETE /?app=&readOnly=` | Delete one / clear. |
 | `GET` / `PUT /preferences` | Per-category settings. `account` (security) can never be hidden from the inbox. Push needs the inbox: it is switched off when in-app is off. |
 | `GET /push/config` | `{ enabled, publicKey }`: the **public** VAPID key only. |
-| `POST` / `DELETE /push/subscriptions` | Register / remove this device. A device registers for `admin` only with `admin.access` and for `employee` only with `attendance.self` (403 otherwise). |
+| `POST` / `DELETE /push/subscriptions` | Register / remove this device. A device registers for `admin` only with `admin.access` and for `employee` only with `attendance.self` (403 otherwise). `GET /push/subscriptions` lists your devices and `DELETE /push/subscriptions/:id` removes one. |
 | `POST /push/test?app=` | Test alert to the caller's own devices for that app (409 without one). No recipient parameter exists. 10/hour. |
 | `POST /broadcast` | Announcement. Needs `notifications.broadcast` (admin, super_admin). Audience = chosen roles, else all staff (`admin`) or all active accounts (`web`). Audited, rate-limited (20/hour/IP). |
 
@@ -94,10 +94,12 @@ Authorization: every query includes `recipientId = <caller>`; someone else's id 
 | `schedule.changed` | the employee moved onto a schedule, or everyone currently on an edited schedule (employee app) | Your work schedule changed / was updated (`/schedule`) |
 | `attendance.incomplete` | the employee (employee app), when the day-close job finds no clock-out | You did not clock out (`/attendance`) |
 | `attendance.changed` (clock-in) | `attendance.read` (admin, category `clock`) | Employee clocked in (`/attendance`); first name and last initial only. Clock-outs send nothing. |
+| `payroll.submitted` / `payroll.decided` | `payroll.approve` except the submitter / the submitter (admin, `/payroll/:id`); no amounts or names | Payroll waiting for approval / approved / sent back |
+| `security.alert` (20 refused requests from one client in 5 minutes) | `system.monitor` (admin); once per client per hour | Security alert |
 | `testimonial.submitted` | `testimonials.moderate` (admin) | New review to moderate (`/cms/testimonials`); no reviewer name or text |
 | announcement | chosen audience | Admin → Notifications → Send an announcement |
 
-Payload stored with a notification: `{ href }` (a path inside the app that shows it). Push body: `{ id, title, body, url, tag, type, priority, icon }`.
+Payload stored with a notification: `{ href }` (a path inside the app that shows it). Push body: `{ id, title, body, url, image?, tag, type, category, priority, timestamp }`; see [service-worker.md](notifications/service-worker.md) for what is left out of it.
 
 Not built: shift/schedule **reminders** (needs a scheduler job; the push and inbox pipeline is ready for it: call `notifications.notify`), payment-method or password-change security alerts (Supabase handles those flows outside this API).
 
@@ -141,6 +143,7 @@ Sign in on `http://localhost:3000`, then in another browser sign in as staff on 
 
 ## 11. Known limits
 
-* Real push to a real device is not covered by automated tests (browsers need a user gesture and a real push service). Validate once per target: Chrome desktop, Chrome Android, Safari (iOS: installed to Home Screen), Firefox.
-* iOS needs the portal installed as a web app (Home Screen, iOS 16.4+) for push; the manifests come from the PWA work (`docs/pwa/`).
+* Real delivery is covered only by the opt-in spec (Edge and Chrome on Windows). Validate once per target: Chrome desktop, Chrome Android, Safari (iOS: installed to Home Screen), Firefox.
+* iOS needs the portal installed as a web app (Home Screen, iOS 16.4+) for push; the manifests come from the PWA work (`docs/pwa/`) and `apps/web/app/manifest.ts`.
+* Employees get no payslip or payroll notice: the employee portal has no payslip page to open.
 * Live delivery is at-most-once; recovery relies on the re-fetch after reconnect (and on the stored inbox).
