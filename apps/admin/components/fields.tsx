@@ -22,7 +22,7 @@ function useError(path: Path) {
   return useContext(FormCtx).errors[key(path)];
 }
 
-function Shell({ path, label, hint, required, children, as = 'label' }: { path: Path; label: string; hint?: string; required?: boolean; children: React.ReactNode; as?: 'label' | 'fieldset' }) {
+function Shell({ path, label, hint, required, children, as = 'label', count }: { path: Path; label: string; hint?: string; required?: boolean; children: React.ReactNode; as?: 'label' | 'fieldset'; count?: string }) {
   const error = useError(path);
   const head = (
     <span className="text-sm font-medium text-ink">
@@ -46,7 +46,10 @@ function Shell({ path, label, hint, required, children, as = 'label' }: { path: 
     );
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={idOf(path)}>{head}</label>
+      <span className="flex items-baseline justify-between gap-2">
+        <label htmlFor={idOf(path)}>{head}</label>
+        {count && <span className="tabular text-xs text-muted">{count}</span>}
+      </span>
       {children}
       {foot}
     </div>
@@ -91,13 +94,13 @@ function FieldRenderer({ field: f, value, path }: { field: Field; value: unknown
     case 'url':
     case 'month':
       return (
-        <Shell path={path} label={f.label} hint={f.hint} required={f.required}>
+        <Shell path={path} label={f.label} hint={f.hint} required={f.required} count={f.max ? `${((value as string) ?? '').length}/${f.max}` : undefined}>
           <input type={f.kind === 'month' ? 'month' : 'text'} inputMode={f.kind === 'url' ? 'url' : undefined} value={(value as string) ?? ''} maxLength={f.max} onChange={(e) => set(path, e.target.value)} className={inputClass} {...described(path, f.hint, error)} />
         </Shell>
       );
     case 'textarea':
       return (
-        <Shell path={path} label={f.label} hint={f.hint} required={f.required}>
+        <Shell path={path} label={f.label} hint={f.hint} required={f.required} count={f.max ? `${((value as string) ?? '').length}/${f.max}` : undefined}>
           <textarea value={(value as string) ?? ''} maxLength={f.max} rows={3} onChange={(e) => set(path, e.target.value)} className={cn(inputClass, 'h-auto py-2')} {...described(path, f.hint, error)} />
         </Shell>
       );
@@ -132,7 +135,7 @@ function FieldRenderer({ field: f, value, path }: { field: Field; value: unknown
     case 'image':
       return (
         <Shell path={path} label={f.label} hint={f.hint} required={f.required} as="fieldset">
-          <MediaPicker label={f.label} value={value as MediaRef | null} onChange={(v) => set(path, v ?? undefined)} invalid={errorUnder(errors, path)} />
+          <MediaPicker label={f.label} value={value as MediaRef | null} onChange={(v) => set(path, v ?? undefined)} invalid={errorUnder(errors, path)} focal={f.focal} />
         </Shell>
       );
     case 'images': {
@@ -228,7 +231,7 @@ function ListField({ field: f, value: list, path }: { field: Extract<Field, { ki
           );
         })}
       </ol>
-      <Button type="button" size="sm" variant="ghost" className="self-start" onClick={() => set(path, [...list, f.newItem()])}><Plus /> Add {f.itemLabel}</Button>
+      <Button type="button" size="sm" variant="ghost" className="self-start" disabled={!!f.maxItems && list.length >= f.maxItems} onClick={() => set(path, [...list, f.newItem()])}><Plus /> Add {f.itemLabel}</Button>
     </Shell>
   );
 }

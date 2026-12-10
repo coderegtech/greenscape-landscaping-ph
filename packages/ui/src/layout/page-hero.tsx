@@ -10,6 +10,8 @@ interface HeroImage {
   /** Stored pixel size; the wide layout uses it to show the whole photo at its own proportions. */
   width?: number;
   height?: number;
+  /** CSS object-position, when the crop should keep a particular spot. */
+  position?: string;
 }
 
 /**
@@ -76,7 +78,7 @@ export function PageHero({
     );
   }
 
-  const photo = <Photo src={image.src} alt={image.alt} blurDataUrl={image.blurDataUrl} ratio="auto" priority sizes="(min-width: 64rem) 50vw, 100vw" frameClassName="h-full w-full !rounded-none !outline-0" />;
+  const photo = <Photo src={image.src} alt={image.alt} blurDataUrl={image.blurDataUrl} ratio="auto" priority sizes="(min-width: 64rem) 50vw, 100vw" style={{ objectPosition: image.position }} frameClassName="h-full w-full !rounded-none !outline-0" />;
   return (
     <header className={cn('relative isolate overflow-clip', full ? 'pt-8 pb-16 md:pt-14 md:pb-24' : 'pt-6 pb-12 md:pt-10 md:pb-16')}>
       {/* botanical accent: a soft lime glow that drifts very slowly behind the photo (decorative, CSS only) */}

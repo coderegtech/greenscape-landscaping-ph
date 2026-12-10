@@ -23,7 +23,7 @@ describe('public CMS API', () => {
 
   it('home page sections in order, published body only', async () => {
     const res = await request(app).get('/v1/cms/pages/home').expect(200);
-    expect(res.body.sections.map((s: { type: string }) => s.type)).toEqual(['hero', 'serviceGrid', 'featuredProjects', 'gallery', 'articles', 'testimonials', 'quoteForm']);
+    expect(res.body.content.order).toEqual(['hero', 'services', 'projects', 'gallery', 'stories', 'testimonials', 'quote']);
     expect(res.body).not.toHaveProperty('draft');
     expect(res.body).not.toHaveProperty('_id');
   });

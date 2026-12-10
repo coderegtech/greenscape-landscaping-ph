@@ -8,6 +8,7 @@ import path from 'node:path';
 import {
   Article, Faq, GalleryItem, Navigation, Page, Project, Service, SiteConfig, Testimonial, collections, connectContentDb, ensureIndexes,
   type MediaRef, type RichTextNode, type Section,
+  sitePage,
 } from '@greenscape/content';
 import type { z } from 'zod';
 import { analyticsSection } from './privacy-analytics.ts';
@@ -245,7 +246,12 @@ const upsert = async (coll: string, key: Record<string, unknown>, doc: object) =
 for (const d of services) await upsert(collections.services, { slug: d.slug, locale: d.locale }, d);
 for (const d of projects) await upsert(collections.projects, { slug: d.slug, locale: d.locale }, d);
 for (const d of [...stories, ...essentials]) await upsert(collections.articles, { slug: d.slug, locale: d.locale }, d);
-for (const d of pages) await upsert(collections.pages, { slug: d.slug, locale: d.locale }, d);
+// Section pages are edited by staff: the seed creates them once and never overwrites them.
+for (const d of pages) {
+  const key = { slug: d.slug, locale: d.locale };
+  if (sitePage(d.slug)) await db.collection(collections.pages).updateOne(key, { $setOnInsert: d }, { upsert: true });
+  else await upsert(collections.pages, key, d);
+}
 for (const d of navigation) await upsert(collections.navigation, { key: d.key, locale: d.locale }, d);
 await upsert(collections.siteConfig, { locale: 'en' }, siteConfig);
 // Collections without a natural key are replaced wholesale (they only hold imported items at this stage).

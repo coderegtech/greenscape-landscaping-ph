@@ -3,6 +3,7 @@ import { Pause, Play } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { MediaRef } from '@/lib/cms';
+import { focal } from '@/lib/focal';
 
 const EVERY_MS = 5500;
 const REDUCE = '(prefers-reduced-motion: reduce)';
@@ -41,8 +42,8 @@ export function HeroCarousel({ photos }: { photos: MediaRef[] }) {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}
     >
       {photos.map((p, i) => (
-        <div key={p.url} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`} aria-hidden={i !== at} className="bh-slide absolute inset-0" data-active={i === at || undefined}>
-          <Image src={p.url} alt={p.alt} fill priority={i === 0} sizes="(min-width: 64rem) 34rem, 90vw" placeholder={p.blurDataUrl ? 'blur' : 'empty'} blurDataURL={p.blurDataUrl} className="object-cover" />
+        <div key={`${p.url}-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`} aria-hidden={i !== at} className="bh-slide absolute inset-0" data-active={i === at || undefined}>
+          <Image src={p.url} alt={p.alt} fill priority={i === 0} sizes="(min-width: 64rem) 34rem, 90vw" placeholder={p.blurDataUrl ? 'blur' : 'empty'} blurDataURL={p.blurDataUrl} className="object-cover" style={{ objectPosition: focal(p) }} />
         </div>
       ))}
       {photos.length > 1 && (

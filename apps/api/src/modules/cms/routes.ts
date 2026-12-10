@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Mongo documents are Zod-validated on write; read here as loose records and reshaped. */
-import { Locale, collections } from '@greenscape/content';
+import { Locale, type PageDef, collections, pageContent, sitePage } from '@greenscape/content';
 import { z } from '@greenscape/validation';
 import { Router } from 'express';
 import type { Deps } from '../../lib/deps.ts';
 import { AppError } from '../../lib/errors.ts';
 import { registry } from '../../lib/openapi.ts';
+import { resolveMedia, verifyPreviewToken } from '../../lib/site-pages.ts';
 import { safeEqual } from '../../middleware/client.ts';
 
 // Public, read-only CMS endpoints. Only `published` content is ever returned; drafts/preview come with Phase 7.
@@ -46,7 +47,8 @@ for (const [path, summary] of [
   registry.registerPath({ method: 'get', path, tags: ['cms'], summary, responses: { 200: { description: 'ok' }, 404: { description: 'not found or not published' } } });
 }
 
-export function cmsRoutes({ mongo, cache, env }: Deps) {
+export function cmsRoutes(deps: Deps) {
+  const { mongo, cache, env } = deps;
   const db = mongo.db;
   const r = Router();
   const cached = <T>(key: string, ttl: number, tags: string[], load: () => Promise<T>) => cache.getOrSet(key, ttl, load, { tags });
@@ -73,6 +75,36 @@ export function cmsRoutes({ mongo, cache, env }: Deps) {
       return { config, nav: Object.fromEntries(navs.map((n) => [n.key, n.items])) };
     });
     res.json(data);
+  });
+
+  // Section pages always exist: a page nobody has saved yet answers with its defaults.
+  const lastGood = new Map<string, unknown>();
+  const presentSite = async (def: PageDef, doc: Record<string, any> | null, which: 'draft' | 'published') => {
+    const content = await resolveMedia(deps, pageContent(def, doc?.[which] ?? (which === 'draft' ? doc?.published : undefined), doc?.seo));
+    return { slug: def.key, locale: 'en', publishedAt: doc?.publishedAt ?? null, title: def.title, seo: content.seo, content };
+  };
+
+  r.get('/pages/:slug', async (req, res, next) => {
+    const def = sitePage(String(req.params.slug));
+    if (!def) return next();
+    const find = () => db.collection(collections.pages).findOne({ slug: def.key, locale: 'en' });
+    res.vary('x-cms-preview');
+    const token = req.get('x-cms-preview');
+    if (token !== undefined) {
+      res.set('cache-control', 'private, no-store');
+      if (!verifyPreviewToken(token, env.PREVIEW_SECRET)) throw AppError.unauthorized('This preview link is invalid or has expired');
+      return res.json(await presentSite(def, await find(), 'draft'));
+    }
+    try {
+      const page = await cached(`cms:sitepage:${def.key}`, TTL_DOC, tagsFor('pages', def.key), async () => presentSite(def, await find(), 'published'));
+      lastGood.set(def.key, page);
+      res.json(page);
+    } catch (err) {
+      const stale = lastGood.get(def.key);
+      if (!stale) throw err;
+      deps.log.warn({ err, page: def.key }, 'serving the last good copy');
+      res.set('cache-control', 'no-store').json(stale);
+    }
   });
 
   r.get('/pages/:slug', async (req, res) => {

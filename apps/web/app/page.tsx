@@ -1,8 +1,9 @@
-import { CmsPageView, pageMetadata } from '@/lib/page';
+import { SitePage } from '@/components/site-page';
+import { loadSitePage, sitePageMetadata } from '@/lib/page';
 import { cms } from '@/lib/cms';
 
 export const revalidate = 300;
-export const generateMetadata = () => pageMetadata('home', '/');
+export const generateMetadata = () => sitePageMetadata('home', '/');
 
 /** LocalBusiness structured data from the CMS site config (helps search results and maps). */
 async function LocalBusinessJsonLd() {
@@ -22,6 +23,6 @@ async function LocalBusinessJsonLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;
 }
 
-export default function Home() {
-  return <CmsPageView slug="home" after={<LocalBusinessJsonLd />} />;
+export default async function Home() {
+  return <SitePage page={await loadSitePage('home')} after={<LocalBusinessJsonLd />} />;
 }

@@ -37,11 +37,12 @@ export function mediaRoutes({ db, storage, mongo }: Deps) {
   const view = (a: Asset) => ({ id: a.id, url: storage.publicUrl(a.path), path: a.path, mimeType: a.mimeType, sizeBytes: a.sizeBytes, width: a.width, height: a.height, alt: a.alt ?? '', blurDataUrl: a.blurDataUrl, createdAt: a.createdAt });
 
   /** Where a public URL is referenced across CMS content. Scans documents (hundreds, not millions). */
-  async function usage(url: string) {
+  async function usage(url: string, id: string) {
     const found: string[] = [];
     for (const c of [collections.pages, collections.services, collections.projects, collections.articles, collections.galleryItems, collections.siteConfig]) {
       for (const d of await mongo.db.collection(c).find({}).toArray()) {
-        if (JSON.stringify(d).includes(url)) found.push(`${c}/${d.slug ?? String(d._id)}`);
+        const text = JSON.stringify(d);
+        if (text.includes(url) || text.includes(id)) found.push(`${c}/${d.slug ?? String(d._id)}`);
       }
     }
     return found;
@@ -105,7 +106,7 @@ export function mediaRoutes({ db, storage, mongo }: Deps) {
     const { id } = IdParam.parse(req.params);
     const a = await db.mediaAsset.findUnique({ where: { id } });
     if (!a || a.bucket !== BUCKET) throw AppError.notFound();
-    const usedBy = await usage(storage.publicUrl(a.path));
+    const usedBy = await usage(storage.publicUrl(a.path), a.id);
     const products = await db.productImage.findMany({ where: { mediaId: a.id }, select: { product: { select: { slug: true } } } });
     usedBy.push(...products.map((p) => `products/${p.product.slug}`));
     if (usedBy.length) throw new AppError(409, 'IN_USE', 'This image is still used on the site. Replace it there first.', { usedBy });

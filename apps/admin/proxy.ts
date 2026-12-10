@@ -13,6 +13,7 @@ const origin = (u: string | undefined) => {
 };
 const api = origin(process.env.NEXT_PUBLIC_API_URL) || 'http://localhost:4000';
 const supabase = origin(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const web = origin(process.env.WEB_URL) || 'http://localhost:3000';
 
 /** Nonce-based CSP: every admin page renders per request, so only scripts Next stamps with this request's nonce run. */
 export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV !== 'production') {
@@ -23,7 +24,7 @@ export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV 
     `img-src 'self' data: blob: ${supabase}`.trim(),
     "font-src 'self'",
     `connect-src 'self' ${api} ${api.replace(/^http/, 'ws')} ${supabase}`.trim(), // ws(s): the realtime socket (older Safari does not map https → wss)
-    "frame-src 'none'",
+    `frame-src ${web}`, // the page editor's preview
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

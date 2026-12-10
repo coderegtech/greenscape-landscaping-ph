@@ -1,44 +1,16 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { contentSecurityPolicy } from './lib/csp';
 import { legacyRedirects } from './lib/legacy-redirects';
 
 // One .env at the monorepo root; real deployments inject env vars instead.
 try { process.loadEnvFile('../../.env'); } catch { /* no root .env */ }
 
-const origin = (u: string | undefined) => {
-  try {
-    return u ? new URL(u).origin : '';
-  } catch {
-    return '';
-  }
-};
 const dev = process.env.NODE_ENV !== 'production';
-const api = origin(process.env.NEXT_PUBLIC_API_URL) || 'http://localhost:4000';
-const supabase = origin(process.env.NEXT_PUBLIC_SUPABASE_URL);
-
-// Public pages are prerendered (static/ISR), so a per-request nonce isn't possible: Next's inline RSC payload scripts
-// need 'unsafe-inline'. Everything else is locked to this site, the API, Supabase, the YouTube and Google Maps embeds.
-export const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline'", // next/image and Radix set style attributes
-  `img-src 'self' data: blob: https://i.ytimg.com ${supabase}`.trim(),
-  "font-src 'self'",
-  `connect-src 'self' ${api} ${api.replace(/^http/, 'ws')} ${supabase}`.trim(), // ws(s): the realtime socket
-  'frame-src https://www.youtube-nocookie.com https://www.google.com',
-  "media-src 'self'",
-  "worker-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'",
-].join('; ');
 
 const securityHeaders = [
-  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   // Browsers ignore HSTS over plain http, so local production builds are unaffected.
@@ -82,7 +54,18 @@ const config: NextConfig = {
     return [...legacyRedirects, ...auth];
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Nobody may frame the site. Preview requests get their framing rules from proxy.ts instead.
+      {
+        source: '/:path*',
+        missing: [{ type: 'query', key: 'cmsPreview' }],
+        headers: [
+          { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
+          { key: 'X-Frame-Options', value: 'DENY' },
+        ],
+      },
+    ];
   },
 };
 

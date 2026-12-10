@@ -24,6 +24,9 @@ export function registerNotificationHandlers({ db, events }: Pick<Deps, 'db' | '
     if (roles.some((r) => !STAFF_ROLES_EXCLUDED.has(r))) await toUser(userId, 'admin', { ...x, href: '/', dedupeKey: `${x.dedupeKey}:admin` });
   });
 
+  // ── website ──
+  events.on('cms.review_requested', ({ slug }) => toStaff('cms.publish', { type: 'cms.review_requested', category: 'messages', title: 'A page is waiting for review', message: `Changes to the ${slug} page are ready to be checked and published.`, href: `/cms/pages/${slug}`, dedupeKey: `cms.review_requested:${slug}:${new Date().toISOString().slice(0, 13)}` }));
+
   // ── quotations ──
   events.on('quotation.submitted', async ({ quotationId }) => {
     const q = await db.quotation.findUniqueOrThrow({ where: { id: quotationId }, include: { customer: { select: { userId: true } } } });

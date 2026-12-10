@@ -8,18 +8,18 @@ import { useState } from 'react';
 import { completeUpload, createUpload, listMedia } from '@/app/(console)/cms/actions';
 
 export interface Asset { id: string; url: string; alt: string; width: number | null; height: number | null; blurDataUrl: string | null; sizeBytes: number; mimeType: string; createdAt: string }
-export interface MediaRef { url: string; alt: string; width?: number; height?: number; blurDataUrl?: string; storagePath?: string }
+export interface MediaRef { url: string; alt: string; width?: number; height?: number; blurDataUrl?: string; storagePath?: string; assetId?: string; focalX?: number; focalY?: number }
 
 /** Admin thumbnails: plain lazy <img> (library holds Supabase and legacy Firebase URLs; no optimiser needed in the console). */
-export function Thumb({ src, alt = '', className }: { src: string; alt?: string; className?: string }) {
+export function Thumb({ src, alt = '', className, position }: { src: string; alt?: string; className?: string; position?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" decoding="async" className={cn('absolute inset-0 size-full object-cover', className)} />;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className={cn('absolute inset-0 size-full object-cover', className)} style={position ? { objectPosition: position } : undefined} />;
 }
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
 const MAX = 15 * 1024 * 1024;
 
-export const toRef = (a: Asset): MediaRef => ({ url: a.url, alt: a.alt || 'Greenscape photograph', ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}), ...(a.blurDataUrl ? { blurDataUrl: a.blurDataUrl } : {}) });
+export const toRef = (a: Asset): MediaRef => ({ assetId: a.id, url: a.url, alt: a.alt || 'Greenscape photograph', ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}), ...(a.blurDataUrl ? { blurDataUrl: a.blurDataUrl } : {}) });
 
 /** Upload files through signed URLs; returns the completed assets. Errors are toasted per file. */
 export async function uploadFiles(files: File[], onProgress?: (done: number, total: number) => void): Promise<Asset[]> {
@@ -87,20 +87,30 @@ function useLibrary() {
 
 /** Choose (or upload) an image for a field. */
 /** `onAsset` also receives the library asset (with its id), for places that link to media rows rather than URLs. */
-export function MediaPicker({ value, onChange, onAsset, label, invalid }: { value?: MediaRef | null; onChange: (v: MediaRef | null) => void; onAsset?: (a: Asset) => void; label: string; invalid?: boolean }) {
+export function MediaPicker({ value, onChange, onAsset, label, invalid, focal }: { value?: MediaRef | null; onChange: (v: MediaRef | null) => void; onAsset?: (a: Asset) => void; label: string; invalid?: boolean; focal?: boolean }) {
   const [open, setOpen] = useState(false);
   const lib = useLibrary();
   return (
     <div className="flex items-start gap-3">
       <div className={cn('relative grid size-24 shrink-0 place-items-center overflow-clip border bg-paper-3', invalid ? 'border-danger' : 'border-rule-strong')}>
-        {value?.url ? <Thumb src={value.url} alt={value.alt} /> : <ImagePlus aria-hidden className="size-6 text-muted" />}
+        {value?.url ? <Thumb src={value.url} alt={value.alt} position={`${(value.focalX ?? 0.5) * 100}% ${(value.focalY ?? 0.5) * 100}%`} /> : <ImagePlus aria-hidden className="size-6 text-muted" />}
       </div>
       <div className="flex min-w-0 flex-col gap-2">
         {value?.url && (
           <label className="flex flex-col gap-1 text-xs text-muted">
             Alt text (describes the photo for screen readers)
-            <input value={value.alt} onChange={(e) => onChange({ ...value, alt: e.target.value })} className="h-9 w-72 max-w-full border border-rule-strong bg-paper-3 px-2 text-sm text-ink" />
+            <input value={value.alt} onChange={(e) => onChange({ ...value, alt: e.target.value })} className="h-9 w-full max-w-72 border border-rule-strong bg-paper-3 px-2 text-sm text-ink" />
           </label>
+        )}
+        {focal && value?.url && (
+          <div className="flex flex-col gap-1 text-xs text-muted">
+            {([['focalX', 'Focus across'], ['focalY', 'Focus down']] as const).map(([k, name]) => (
+              <label key={k} className="flex items-center gap-2">
+                <span className="w-24">{name}</span>
+                <input type="range" min={0} max={1} step={0.05} value={value[k] ?? 0.5} onChange={(e) => onChange({ ...value, [k]: Number(e.target.value) })} aria-label={`${name}: ${label}`} />
+              </label>
+            ))}
+          </div>
         )}
         <div className="flex gap-2">
           <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) void lib.load(); }}>

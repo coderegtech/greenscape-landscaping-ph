@@ -52,6 +52,23 @@ export async function rollback(type: string, slug: string, revision: number) {
   return attempt(() => api(`/v1/cms-admin/${Type.parse(type)}/${SlugS.parse(slug)}/rollback`, Any, json('POST', { revision })));
 }
 
+// ── section pages (Home, About, Contact) ──
+export async function sitePageDoc(slug: string) {
+  return attempt(() => api(`/v1/cms-admin/pages/${SlugS.parse(slug)}`, Any));
+}
+export async function previewToken() {
+  return attempt(() => api('/v1/cms-admin/preview-token', z.object({ token: z.string() }), json('POST', {})));
+}
+export async function requestReview(slug: string) {
+  return attempt(async () => {
+    await api(`/v1/cms-admin/pages/${SlugS.parse(slug)}/request-review`, z.undefined(), json('POST', {}));
+    return true;
+  });
+}
+export async function rollbackPublished(slug: string, revision: number) {
+  return attempt(() => api(`/v1/cms-admin/pages/${SlugS.parse(slug)}/rollback-published`, Any, json('POST', { revision })));
+}
+
 export async function exportDoc(type: string, slug: string) {
   return attempt(() => api(`/v1/cms-admin/${Type.parse(type)}/${SlugS.parse(slug)}/export`, Any));
 }

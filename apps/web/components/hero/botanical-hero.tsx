@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import type { MediaRef } from '@/lib/cms';
+import { focal } from '@/lib/focal';
 import { BLOOMS, Blob, Branch, Fern, Flower, GREENS, SplitLeaf, TropicalLeaf, Vine } from './botanicals';
 import { HeroCarousel } from './hero-carousel';
 import { HeroPointer } from './hero-pointer';
@@ -112,7 +113,7 @@ export function BotanicalHero({ title, lead, photos, inset }: { title: string; l
           </div>
           {inset && (
             <div className="bh-inset absolute -bottom-10 -left-8 size-32 overflow-clip rounded-full border-[6px] border-paper bg-paper-3 shadow-lift md:size-44">
-              <Image src={inset.url} alt={inset.alt} fill sizes="11rem" className="object-cover" />
+              <Image src={inset.url} alt={inset.alt} fill sizes="11rem" className="object-cover" style={{ objectPosition: focal(inset) }} />
             </div>
           )}
           {DECOS.map((d, i) => d.layer === 'mid' && <Decoration key={i} deco={d} i={i} />)}

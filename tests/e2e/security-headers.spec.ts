@@ -23,7 +23,7 @@ function collectViolations(page: Page) {
 test('public site: CSP and security headers', async ({ page }) => {
   const res = await page.request.get(`${WEB}/`);
   const csp = res.headers()['content-security-policy'] ?? '';
-  for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"]) expect(csp).toContain(d);
+  for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"]) expect(csp).toContain(d);
   expect(csp).not.toContain('unsafe-eval');
   expect(res.headers()['x-content-type-options']).toBe('nosniff');
   expect(res.headers()['cross-origin-opener-policy']).toBe('same-origin');
