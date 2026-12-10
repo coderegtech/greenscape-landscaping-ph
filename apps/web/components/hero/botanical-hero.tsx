@@ -1,5 +1,4 @@
 import { Button } from '@greenscape/ui/components/button';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import type { MediaRef } from '@/lib/cms';
@@ -8,8 +7,8 @@ import { HeroCarousel } from './hero-carousel';
 import { HeroPointer } from './hero-pointer';
 
 /**
- * Home hero: the headline, sentence and one action (the quote CTA lives in the header) beside an arched photo carousel
- * of every hero slide (HeroCarousel), inside a small botanical garden of
+ * Home hero: the headline, sentence and one action (the quote CTA lives in the header) beside a photo carousel of every
+ * hero slide (HeroCarousel) seen through an arched window, inside a small botanical garden of
  * drawn leaves, flowers, a fern, a branch and a vine on three depth layers.
  * All motion is CSS (app/globals.css, "Botanical hero"):
  *   - entrance: decorations fade in, the headline rises word by word, then the sentence, the actions and the photo;
@@ -82,7 +81,7 @@ function Decoration({ deco, i }: { deco: Deco; i: number }) {
   );
 }
 
-export function BotanicalHero({ title, lead, photos, inset }: { title: string; lead?: string; photos: MediaRef[]; inset?: MediaRef }) {
+export function BotanicalHero({ title, lead, photos }: { title: string; lead?: string; photos: MediaRef[] }) {
   const words = title.split(/\s+/).filter(Boolean);
   return (
     <header data-hero className="bh relative isolate z-10 pt-8 pb-24 md:pt-14 md:pb-32 [overflow-x:clip]">
@@ -106,15 +105,10 @@ export function BotanicalHero({ title, lead, photos, inset }: { title: string; l
           </div>
         </div>
 
-        <div className="bh-visual relative mx-auto w-full max-w-[30rem] lg:max-w-[33rem]">
-          <div className="bh-photo relative aspect-[4/5] overflow-clip rounded-t-[999px] rounded-b-[2rem] bg-paper-3 shadow-lift">
+        <div className="bh-visual relative mx-auto w-full max-w-[26rem] max-md:max-w-[72%] lg:max-w-[28rem]">
+          <div className="bh-photo relative aspect-[5/7] rounded-t-[999px] rounded-b-md shadow-lift">
             <HeroCarousel photos={photos} />
           </div>
-          {inset && (
-            <div className="bh-inset absolute -bottom-10 -left-8 size-32 overflow-clip rounded-full border-[6px] border-paper bg-paper-3 shadow-lift md:size-44">
-              <Image src={inset.url} alt={inset.alt} fill sizes="11rem" className="object-cover" />
-            </div>
-          )}
           {DECOS.map((d, i) => d.layer === 'mid' && <Decoration key={i} deco={d} i={i} />)}
         </div>
       </div>
