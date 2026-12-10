@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../apps/api/src/app.ts';
 import { closeDeps, type Deps } from '../../apps/api/src/lib/deps.ts';
 import { testDeps } from './helpers.ts';
-import { TEST_PASSWORD, deleteAuthUsers, signedInUser } from './supabase.ts';
+import { TEST_PASSWORD, deleteAuthUsers, mfaSignedInUser, signedInUser } from './supabase.ts';
 
 // Phase 9b/10: system monitoring (developer console), the audit log viewer, and "sign out everywhere".
 const as = (t: string) => ({ Authorization: `Bearer ${t}` });
@@ -13,7 +13,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let deps: Deps;
 let app: ReturnType<typeof createApp>;
 const authIds: string[] = [];
-const t = { super: '', admin: '', content: '' };
+const t = { superAal1: '', super: '', admin: '', content: '' };
 let adminId = '';
 
 const auth = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }).auth;
@@ -22,8 +22,8 @@ async function session(email: string) {
   if (error) throw error;
   return data.session!;
 }
-async function withRoles(label: string, roles: string[]) {
-  const u = await signedInUser(`${label}-${tag}`);
+async function withRoles(label: string, roles: string[], signIn: (l: string) => Promise<{ authUserId: string; email: string; token: string; aal1Token?: string }> = signedInUser) {
+  const u = await signIn(`${label}-${tag}`);
   authIds.push(u.authUserId);
   await request(app).get('/v1/auth/me').set(as(u.token)).expect(200);
   const user = await deps.db.user.findUniqueOrThrow({ where: { authUserId: u.authUserId } });
@@ -36,8 +36,8 @@ async function withRoles(label: string, roles: string[]) {
 beforeAll(async () => {
   deps = await testDeps({ CACHE_PREFIX: `gs:test:${tag}` });
   app = createApp(deps);
-  const [s, a, c] = await Promise.all([withRoles('super', ['super_admin']), withRoles('admin', ['admin']), withRoles('cms', ['content_manager'])]);
-  Object.assign(t, { super: s.token, admin: a.token, content: c.token });
+  const [s, a, c] = await Promise.all([withRoles('super', ['super_admin'], mfaSignedInUser), withRoles('admin', ['admin']), withRoles('cms', ['content_manager'])]);
+  Object.assign(t, { superAal1: s.aal1Token, super: s.token, admin: a.token, content: c.token });
   adminId = a.userId;
 }, 60_000);
 
@@ -55,6 +55,8 @@ describe('system monitoring', () => {
     await request(app).get('/v1/developer/system').expect(401);
     await request(app).get('/v1/developer/system').set(as(t.content)).expect(403);
     await request(app).get('/v1/developer/system').set(as(t.admin)).expect(403);
+    const password = await request(app).get('/v1/developer/system').set(as(t.superAal1)).expect(403);
+    expect(password.body.error.code).toBe('MFA_REQUIRED');
   });
 
   it('reports checks, a week of counters (refusals counted), jobs and webhooks', async () => {
@@ -68,6 +70,10 @@ describe('system monitoring', () => {
     await sleep(200); // counters are written when the response finishes
     const after = (await request(app).get('/v1/developer/system').set(as(t.super)).expect(200)).body;
     expect(after.requests.at(-1).s403).toBeGreaterThan(before.requests.at(-1).s403);
+    expect(after.traffic.total).toBeGreaterThan(before.traffic.total);
+    expect(after.traffic.series).toHaveLength(12);
+    expect(after.traffic.p95).toBeGreaterThanOrEqual(after.traffic.p50);
+    expect(after.traffic.slow.map((r: { route: string }) => r.route)).toContain('GET /v1/developer/system');
   });
 });
 

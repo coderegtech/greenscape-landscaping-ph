@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { colorScheme: 'light', viewportFit: 'cover' };
+export const viewport: Viewport = { colorScheme: 'dark', viewportFit: 'cover' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection(); // render per request: the CSP nonce (proxy.ts) is new on every request

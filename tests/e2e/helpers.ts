@@ -109,8 +109,8 @@ export async function signIn(page: import('@playwright/test').Page, userEmail: s
   await page.getByLabel('Email').fill(userEmail);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  if (!page.url().startsWith(ADMIN)) return;
-  // Admin: staff land on the MFA step, others on the console (or its "no access" notice).
+  if (![ADMIN, DEVELOPER].some((o) => page.url().startsWith(o))) return;
+  // Admin and developer console: staff land on the MFA step, others on the console (or its "no access" notice).
   const landed = page.locator('[data-testid=mfa-enrol], [data-testid=mfa-verify], [data-testid=staff-identity], [data-testid=no-access]');
   await landed.first().waitFor({ state: 'attached', timeout: 30_000 }); // the staff badge is hidden on phones
   if (await page.locator('[data-testid=mfa-enrol], [data-testid=mfa-verify]').count()) await expect(page.locator('[data-testid=mfa-enrol], [data-testid=mfa-verify]').first()).toBeVisible();
