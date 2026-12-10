@@ -1,6 +1,6 @@
 import { PageSkeleton } from '@greenscape/ui/components/skeletons';
 
-// Inside the portal shell: the navigation stays and only the page area shows placeholders.
+// Per section, never on the dashboard: a loading fallback is only swapped out by JavaScript, and clocking in must work without it.
 export default function Loading() {
   return <PageSkeleton />;
 }
