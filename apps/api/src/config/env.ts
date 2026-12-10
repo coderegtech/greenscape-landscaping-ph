@@ -50,6 +50,11 @@ export const EnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().min(20).optional().or(z.literal('').transform(() => undefined)),
   OPENAI_COMPAT_BASE_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
   OPENAI_COMPAT_API_KEY: z.string().min(8).optional().or(z.literal('').transform(() => undefined)),
+  // Coolify monitoring (Developer → Infrastructure). Server-side only; unset = the page says it is not configured.
+  // Use a dedicated token with `read` (add `read:sensitive` only for logs), never write or deploy.
+  COOLIFY_BASE_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
+  COOLIFY_API_TOKEN: z.string().min(8).optional().or(z.literal('').transform(() => undefined)),
+  COOLIFY_POLL_INTERVAL_SECONDS: z.coerce.number().int().min(10).max(3600).default(30),
   API_DOCS: z.enum(['true', 'false']).optional(),
 });
 export type Env = z.infer<typeof EnvSchema>;
