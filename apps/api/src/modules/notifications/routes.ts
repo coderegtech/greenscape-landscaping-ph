@@ -23,6 +23,8 @@ api('put', '/preferences', 'Save settings. Account and security notices cannot b
 api('get', '/push/config', 'Whether push is on, and the public VAPID key the browser subscribes with.');
 api('post', '/push/subscriptions', 'Register this browser for push (one row per device).', { body: PushSubscriptionBody });
 api('delete', '/push/subscriptions', 'Remove a push subscription.', { body: PushUnsubscribeBody });
+api('get', '/push/subscriptions', 'Your own registered devices (no encryption keys).');
+api('delete', '/push/subscriptions/{id}', 'Remove one of your devices.');
 api('post', '/push/test', 'Send a test alert to your own devices for one app. Rate-limited.', { query: AppQuery });
 api('post', '/broadcast', 'Send an announcement (notifications.broadcast). Audited; rate-limited.', { body: BroadcastBody });
 
@@ -53,7 +55,9 @@ export function notificationRoutes(deps: Deps) {
   r.put('/preferences', async (req, res) => res.json({ preferences: await n.setPreferences(uid(res), PreferenceUpdate.parse(req.body).preferences) }));
 
   r.get('/push/config', (_req, res) => res.json({ enabled: n.worker.enabled, publicKey: n.worker.enabled ? env.VAPID_PUBLIC_KEY : null }));
-  r.post('/push/subscriptions', async (req, res) => {
+  r.get('/push/subscriptions', async (_req, res) => res.set('cache-control', 'no-store').json({ subscriptions: await n.listSubscriptions(uid(res)) }));
+  // Generous: every page load of a signed-in, subscribed browser re-registers to keep its row fresh.
+  r.post('/push/subscriptions', formLimit(deps, 'push-subscribe', 600), async (req, res) => {
     if (!n.worker.enabled) throw new AppError(503, 'PUSH_DISABLED', 'Push notifications are not configured on this server');
     const b = PushSubscriptionBody.parse(req.body);
     const need = PORTAL_PERMISSION[b.app];
@@ -94,6 +98,10 @@ export function notificationRoutes(deps: Deps) {
   });
 
   // `:id` routes last so they never shadow the static paths above.
+  r.delete('/push/subscriptions/:id', async (req, res) => {
+    await n.removeSubscription(uid(res), Id.parse(req.params).id);
+    res.json({ ok: true });
+  });
   r.post('/:id/read', async (req, res) => {
     await n.markRead(uid(res), Id.parse(req.params).id);
     res.json({ ok: true });

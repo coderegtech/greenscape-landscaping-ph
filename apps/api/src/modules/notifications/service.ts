@@ -20,6 +20,8 @@ export interface NotifyInput {
   message: string;
   /** Path inside `app`; opens when the notification is clicked. */
   href?: string;
+  /** Optional picture shown with the push (same-origin path). */
+  image?: string;
   priority?: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
   /** Same key for the same recipient = stored once, however many times the event is replayed. */
   dedupeKey?: string;
@@ -70,7 +72,7 @@ export function createNotifications(deps: ServiceDeps, send?: PushSender) {
           category: input.category,
           title: input.title,
           message: input.message,
-          payload: input.href ? { href: input.href } : undefined,
+          payload: input.href || input.image ? { href: input.href, image: input.image } : undefined,
           priority: input.priority ?? 'NORMAL',
           dedupeKey: input.dedupeKey,
           expiresAt: new Date(Date.now() + RETENTION_DAYS * 86_400_000),
@@ -191,7 +193,14 @@ export function createNotifications(deps: ServiceDeps, send?: PushSender) {
     ]);
   }
   const unsubscribe = (userId: string, endpoint: string) => db.pushSubscription.deleteMany({ where: { userId, endpoint } });
+  // The caller's own devices. Never the encryption keys: only the push worker needs them.
+  const listSubscriptions = (userId: string) =>
+    db.pushSubscription.findMany({ where: { userId }, orderBy: { lastActiveAt: 'desc' }, select: { id: true, app: true, deviceId: true, endpoint: true, userAgent: true, lastActiveAt: true, createdAt: true } });
+  async function removeSubscription(userId: string, id: string) {
+    const { count } = await db.pushSubscription.deleteMany({ where: { id, userId } });
+    if (!count) throw AppError.notFound('Device not found'); // someone else's id looks exactly like a missing one
+  }
 
-  return { worker, notify, notifyMany, notifyPermission, usersWithPermission, list, unreadCount, markRead, markAllRead, remove, clear, preferences, setPreferences, subscribe, unsubscribe };
+  return { worker, notify, notifyMany, notifyPermission, usersWithPermission, list, unreadCount, markRead, markAllRead, remove, clear, preferences, setPreferences, subscribe, unsubscribe, listSubscriptions, removeSubscription };
 }
 export type Notifications = ReturnType<typeof createNotifications>;
