@@ -2,7 +2,7 @@ import 'server-only';
 import { ApiError, api } from '@greenscape/auth/api';
 import { z } from '@greenscape/validation';
 import { cache } from 'react';
-import type { Today } from '@/components/clock-card';
+import type { Today } from '@greenscape/ui/components/clock-card';
 import type { MyLeave } from '@/components/leave';
 import { getMe } from './session';
 

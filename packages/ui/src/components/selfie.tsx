@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { correctionAttachmentSlot } from '@/app/actions';
+
+/** The app's server action that reserves a private upload for this person. */
+export type UploadSlot = (input: { contentType: string; size: number }) => Promise<{ ok: true; data: { id: string; uploadUrl: string } } | { ok: false; error: string }>;
 
 /** Shrinks a camera photo to at most 720 px (JPEG) on the phone, so the upload is small on mobile data. */
 async function shrink(file: File): Promise<Blob> {
@@ -22,7 +24,7 @@ async function shrink(file: File): Promise<Blob> {
  * Clock-in selfie (decision D6, switched on by HR). Opens the front camera on phones; the photo goes straight to private
  * storage and its id is sent with the clock form. No face recognition: HR looks at it if a time is ever disputed.
  */
-export function SelfieField({ mode, retentionDays, onReady }: { mode: 'optional' | 'required'; retentionDays: number; onReady: (id: string | null) => void }) {
+export function SelfieField({ mode, retentionDays, uploadSlot, onReady }: { mode: 'optional' | 'required'; retentionDays: number; uploadSlot: UploadSlot; onReady: (id: string | null) => void }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'uploading' | 'done' | 'error'>('idle');
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -34,7 +36,7 @@ export function SelfieField({ mode, retentionDays, onReady }: { mode: 'optional'
     setState('uploading');
     const blob = await shrink(file);
     const type = blob.type || file.type;
-    const slot = await correctionAttachmentSlot({ contentType: type, size: blob.size });
+    const slot = await uploadSlot({ contentType: type, size: blob.size });
     const put = slot.ok ? await fetch(slot.data.uploadUrl, { method: 'PUT', headers: { 'content-type': type, 'x-upsert': 'false' }, body: blob }).catch(() => null) : null;
     if (!slot.ok || !put?.ok) return setState('error');
     setState('done');

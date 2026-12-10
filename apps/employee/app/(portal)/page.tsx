@@ -2,7 +2,8 @@ import { EmptyState, Panel, type Tone } from '@greenscape/ui/layout/dashboard';
 import { Bell, CalendarClock, CalendarDays, ChartNoAxesColumn, Coffee, LogIn, LogOut, PartyPopper, Timer, TimerOff } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { ClockCard } from '@/components/clock-card';
+import { ClockCard } from '@greenscape/ui/components/clock-card';
+import { clockForm, correctionAttachmentSlot } from '@/app/actions';
 import { RecentNotifications } from '@/components/recent-notifications';
 import { clock, dayLabel, hm, shiftText } from '@/lib/dates';
 import { getDays, getSchedule, portal } from '@/lib/portal';
@@ -45,7 +46,7 @@ export default async function EmployeeHome() {
         <p className="text-sm text-muted">Employee no. {today.employee.employeeNo}</p>
       </header>
 
-      <ClockCard today={today} correctionPending={!!todayRecord?.correctionPending} />
+      <ClockCard today={today} app="employee" punch={clockForm} uploadSlot={correctionAttachmentSlot} correctionPending={!!todayRecord?.correctionPending} />
 
       <section aria-labelledby="today-h" className="flex flex-col gap-3">
         <h2 id="today-h" className="text-xl">Today so far</h2>
