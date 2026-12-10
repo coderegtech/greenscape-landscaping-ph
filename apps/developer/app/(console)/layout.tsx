@@ -1,6 +1,6 @@
 import { SignOutButton } from '@greenscape/ui/auth-forms';
 import { AdminShell } from '@greenscape/ui/layout/admin-shell';
-import { Activity } from 'lucide-react';
+import { Gauge } from 'lucide-react';
 import { getDeveloper } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -23,8 +23,8 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   return (
     <AdminShell
       app="Developer"
-      groups={[{ title: 'Monitoring', items: [{ label: 'System status', href: '/', icon: <Activity /> }] }]}
-      title="Greenscape Developer"
+      groups={[{ title: 'Overview', items: [{ label: 'System overview', href: '/', icon: <Gauge /> }] }]}
+      title="Developer"
       user={{ name: me.user.displayName || me.user.email, email: me.user.email, roles: me.roles }}
       account={<SignOutButton />}
     >

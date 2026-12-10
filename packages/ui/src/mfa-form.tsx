@@ -1,7 +1,7 @@
 'use client';
 import { createSupabaseBrowserClient } from '@greenscape/auth/browser';
 import { Field, Notice, SubmitButton } from '@greenscape/ui/form';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type Step = { kind: 'loading' } | { kind: 'enrol'; factorId: string; qr: string; secret: string } | { kind: 'verify'; factorId: string } | { kind: 'failed'; message: string };
 
@@ -16,7 +16,11 @@ export function MfaForm({ next }: { next: string }) {
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
 
+  const started = useRef(false);
   useEffect(() => {
+    // Once only: development runs effects twice, and a second enrolment under the same name is refused.
+    if (started.current) return;
+    started.current = true;
     const supabase = createSupabaseBrowserClient();
     void (async () => {
       const { data, error } = await supabase.auth.mfa.listFactors();

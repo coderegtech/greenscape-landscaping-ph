@@ -8,3 +8,35 @@
 .route-bar { position: fixed; inset: 0 0 auto; z-index: 1000; height: 3px; overflow: hidden; pointer-events: none; }
 .route-bar::before { content: ""; display: block; width: 40%; height: 100%; background: var(--gs-signal); animation: gs-route-bar 1.1s var(--ease-in-out) infinite; }
 @media (prefers-reduced-motion: reduce) { .route-bar::before { width: 100%; animation: none; opacity: 0.6; } }
+
+/* The console is a dark app. Same tokens as the admin theme, re-valued here only; status colours are ≥ 4.5:1 on their tints. */
+[data-theme='admin'] {
+  color-scheme: dark;
+  --gs-paper: #111827;
+  --gs-paper-2: #202b40;
+  --gs-paper-3: #1a2334;
+  --gs-brand: #131d33;
+  --gs-ink: #eff3ff;
+  --gs-ink-2: #cdd7ea;
+  --gs-muted: #aab8d1;
+  --gs-rule: #303c53;
+  --gs-rule-strong: #46546f;
+  --gs-signal: #7c97ff;
+  --gs-signal-2: #98adff;
+  --gs-signal-deep: #7c97ff;
+  --gs-signal-ink: #0b1224;
+  --gs-focus: #98adff;
+  --gs-danger: #ff9db4;
+  --gs-danger-ink: #2b0a14;
+  --accent: #7c97ff;
+  --ok: #97f1c2;
+  --ok-soft: #173d35;
+  --bad: #ffc3d1;
+  --bad-soft: #4d2436;
+}
+[data-theme='admin'] .band-sidebar {
+  --gs-paper: #131d33;
+  --gs-paper-2: #202b40;
+  --gs-paper-3: #1a2334;
+  --gs-muted: #aab8d1;
+}

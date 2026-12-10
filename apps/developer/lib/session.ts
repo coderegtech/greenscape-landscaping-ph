@@ -15,7 +15,10 @@ export const getDeveloper = cache(async () => {
     if (me.passwordChangeRequired) redirect('/password');
     if (me.passwordSignInRequired) redirect('/login?error=password');
     if (me.mfaRequired) redirect(`/mfa?next=${encodeURIComponent((await headers()).get('x-pathname') ?? '/')}`); // staff permissions are withheld until MFA
-    return me.permissions.includes('system.monitor') ? me : null;
+    if (!me.permissions.includes('system.monitor')) return null;
+    // The console always needs the authenticator step (the API enforces it too).
+    if (me.aal !== 'aal2') redirect(`/mfa?next=${encodeURIComponent((await headers()).get('x-pathname') ?? '/')}`);
+    return me;
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) redirect('/login');
     if (err instanceof ApiError && err.status === 403) return null; // suspended
