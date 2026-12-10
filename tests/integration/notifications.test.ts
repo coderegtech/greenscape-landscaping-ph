@@ -264,6 +264,26 @@ describe('push', () => {
     expect(await deps.db.pushSubscription.count({ where: { userId: users.alice!.id } })).toBe(0);
   });
 
+  it('lists only your own devices without their keys, and removes one by id', async () => {
+    const mine = (await request(app).get('/v1/notifications/push/subscriptions').set(as(users.alice!.token)).expect(200)).body.subscriptions;
+    expect(mine).toEqual([]);
+    await request(app).post('/v1/notifications/push/subscriptions').set(as(users.alice!.token)).send(sub('desk')).expect(201);
+    const [row] = (await request(app).get('/v1/notifications/push/subscriptions').set(as(users.alice!.token)).expect(200)).body.subscriptions;
+    expect(row).toMatchObject({ app: 'web', endpoint: `https://push.example.test/${tag}/desk` });
+    expect(Object.keys(row)).not.toEqual(expect.arrayContaining(['auth']));
+    expect(row.p256dh).toBeUndefined();
+    await request(app).get('/v1/notifications/push/subscriptions').expect(401);
+    await request(app).delete(`/v1/notifications/push/subscriptions/${row.id}`).set(as(users.bob!.token)).expect(404);
+    await request(app).delete(`/v1/notifications/push/subscriptions/${row.id}`).set(as(users.alice!.token)).expect(200);
+    expect(await deps.db.pushSubscription.count({ where: { id: row.id } })).toBe(0);
+  });
+
+  it('refuses endpoints the server must not call', async () => {
+    for (const endpoint of ['https://127.0.0.1/x', 'https://localhost/x', 'https://[::1]/x', 'https://redis.internal/x', 'https://10.0.0.5/x', 'https://intranet/x']) {
+      await request(app).post('/v1/notifications/push/subscriptions').set(as(users.alice!.token)).send({ ...sub('x'), subscription: { ...sub('x').subscription, endpoint } }).expect(400);
+    }
+  });
+
   it('queues a push per device, sends it once with the title, message and deep link, and never again', async () => {
     const u = users.bob!;
     await request(app).post('/v1/notifications/push/subscriptions').set(as(u.token)).send(sub('tablet')).expect(201);
@@ -427,6 +447,29 @@ describe('business events become notifications (and only after the action succee
     expect(await titles(users.shop!, 'admin')).toContain(`New paid order ${number}`);
     await deps.events.emit('order.paid', { orderId: order.id, lowVariantIds: [] }); // replayed event: still once
     expect((await titles(users.alice!)).filter((t) => t === 'Payment received')).toHaveLength(1);
+  });
+
+  it('a security alert reaches only those who monitor the system, once an hour per source', async () => {
+    users.owner = await makeUser('owner', ['super_admin']);
+    await deps.events.emit('security.alert', { client: `${tag}-client` });
+    await deps.events.emit('security.alert', { client: `${tag}-client` });
+    expect((await titles(users.owner, 'admin')).filter((t) => t === 'Security alert')).toHaveLength(1);
+    expect(await titles(users.shop!, 'admin')).not.toContain('Security alert');
+  });
+
+  it('a payroll sent for approval reaches the other approvers, and the decision reaches the submitter', async () => {
+    const run = await deps.db.payrollRun.create({ data: { number: `PR-${tag}`, periodStart: new Date('2099-01-01'), periodEnd: new Date('2099-01-15'), status: 'SUBMITTED', submittedById: users.admin!.id, submittedAt: new Date() } });
+    users.approver = await makeUser('approver', ['super_admin']);
+    try {
+      await deps.events.emit('payroll.submitted', { runId: run.id });
+      expect(await titles(users.approver, 'admin')).toContain('Payroll waiting for approval');
+      expect(await titles(users.admin!, 'admin')).not.toContain('Payroll waiting for approval');
+      await deps.db.payrollRun.update({ where: { id: run.id }, data: { status: 'APPROVED', decidedAt: new Date() } });
+      await deps.events.emit('payroll.decided', { runId: run.id });
+      expect(await titles(users.admin!, 'admin')).toContain('Payroll approved');
+    } finally {
+      await deps.db.payrollRun.delete({ where: { id: run.id } });
+    }
   });
 
   it('a role change is a security alert to the person affected', async () => {

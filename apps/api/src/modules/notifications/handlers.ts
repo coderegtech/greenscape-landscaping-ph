@@ -127,6 +127,22 @@ export function registerNotificationHandlers({ db, events }: Pick<Deps, 'db' | '
     await toUser(r.employee.userId, 'employee', { type: 'attendance.incomplete', category: 'hr', title: 'You did not clock out', message: `${r.workDate.toISOString().slice(0, 10)} has no clock-out. Ask for a correction so the day counts.`, href: '/attendance', priority: 'HIGH', dedupeKey: `attendance.incomplete:${r.id}` });
   });
 
+  // ── payroll ── no amounts or names: these can show on a locked screen.
+  events.on('payroll.submitted', async ({ runId }) => {
+    const r = await db.payrollRun.findUniqueOrThrow({ where: { id: runId } });
+    // The submitter cannot approve their own run, so they are not asked to.
+    const approvers = (await n.usersWithPermission('payroll.approve')).filter((id) => id !== r.submittedById);
+    await n.notifyMany(approvers, { app: 'admin', type: 'payroll.submitted', category: 'hr', title: 'Payroll waiting for approval', message: `Payroll ${r.number} is ready for your decision.`, href: `/payroll/${r.id}`, priority: 'HIGH', dedupeKey: `payroll.submitted:${r.id}:${r.submittedAt?.getTime()}` });
+  });
+  events.on('payroll.decided', async ({ runId }) => {
+    const r = await db.payrollRun.findUniqueOrThrow({ where: { id: runId } });
+    const approved = r.status === 'APPROVED' || r.status === 'LOCKED';
+    await toUser(r.submittedById, 'admin', { type: approved ? 'payroll.approved' : 'payroll.returned', category: 'hr', title: approved ? 'Payroll approved' : 'Payroll sent back', message: `Payroll ${r.number} ${approved ? 'was approved' : 'needs changes'}.`, href: `/payroll/${r.id}`, priority: 'HIGH', dedupeKey: `payroll.decided:${r.id}:${r.decidedAt?.getTime()}` });
+  });
+
+  // ── system ──
+  events.on('security.alert', ({ client }) => toStaff('system.monitor', { type: 'security.alert', category: 'account', title: 'Security alert', message: 'Many requests from one source were refused in the last few minutes. Check the security log.', href: '/', priority: 'URGENT', dedupeKey: `security.alert:${client}:${new Date().toISOString().slice(0, 13)}` }));
+
   // ── reviews ──
   // No name or text in the notification: the review itself is only shown on the moderation page.
   events.on('testimonial.submitted', ({ testimonialId, rating }) => toStaff('testimonials.moderate', { type: 'testimonial.submitted', category: 'messages', title: 'New review to moderate', message: `A customer left a ${rating}-star review. It stays hidden until you approve it.`, href: '/cms/testimonials', dedupeKey: `testimonial.submitted:${testimonialId}` }));
