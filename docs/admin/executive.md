@@ -17,8 +17,8 @@ One list of everything waiting for your decision, oldest first. Each kind appear
 |---|---|---|
 | Leave request | `leave.approve` | [Leave](hr.md#leave) |
 | Attendance correction | `attendance.approve` | Corrections queue |
-| Quotation awaiting sign-off | `quotations.approve` (not one you sent) | The quotation |
-| Submitted payroll run | `payroll.approve` (not one you submitted) | The [payroll](#payroll) run |
+| Quotation awaiting sign-off | `quotations.approve` (refused for one you sent) | The quotation |
+| Submitted payroll run | `payroll.approve` (refused for one you submitted) | The [payroll](#payroll) run |
 
 **Approve** or **Decline**; declining asks for a short note (an employee sees the one on their leave or correction).
 The decision goes through the source's own audited route. The sidebar shows a badge. At most 200 items per kind.
