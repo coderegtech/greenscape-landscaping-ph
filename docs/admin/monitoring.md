@@ -1,9 +1,9 @@
 # Monitoring
 
-## Coolify monitoring (`system.monitor`: super admin)
+## System status
 
-Servers and deployments: [infrastructure/coolify.md](../infrastructure/coolify.md). The older System status screen and its
-request counters were removed; use the health endpoints, logs and Sentry below.
+Health, error and refusal counts, webhook and push-job failures are in the
+[developer console](../developer/portal.md) (super admin only).
 
 ## Admin → Audit log (`audit.read`: super admin and admin)
 

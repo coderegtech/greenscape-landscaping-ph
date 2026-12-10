@@ -1,7 +1,7 @@
 # Asks Dokploy to deploy what is on the `production` branch (docs/deployment/dokploy-setup.md). Run by hand, or by the
 # production pipeline after a publish when the repository variable DOKPLOY_AUTO_DEPLOY is true.
 # Needs: secrets DOKPLOY_URL (https://dokploy.example, no trailing slash) and DOKPLOY_API_KEY; variable
-# DOKPLOY_APPLICATION_IDS (application ids separated by spaces, in deploy order: migrate, api, web, admin, employee).
+# DOKPLOY_APPLICATION_IDS (application ids separated by spaces, in deploy order: migrate, api, web, admin, employee, developer).
 # It builds nothing and holds no application secrets: those live in Dokploy.
 name: Deploy production
 

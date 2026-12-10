@@ -40,9 +40,9 @@ Payroll is out of scope by decision. What is finished, partial or not yet built 
 
 ```mermaid
 flowchart LR
-  C[Customer website<br/>apps/web :3000] & E[Employee portal<br/>apps/employee :3002] & A[Admin console<br/>apps/admin :3001]
-  C & E & A -- sign in --> SA[(Supabase Auth)]
-  C & E & A -- REST, Bearer JWT --> API[Express API<br/>apps/api :4000]
+  C[Customer website<br/>apps/web :3000] & E[Employee portal<br/>apps/employee :3002] & A[Admin console<br/>apps/admin :3001] & D[Developer console<br/>apps/developer :3003]
+  C & E & A & D -- sign in --> SA[(Supabase Auth)]
+  C & E & A & D -- REST, Bearer JWT --> API[Express API<br/>apps/api :4000]
   API -.->|Socket.IO live signals| C & E & A
   API --> PG[(PostgreSQL<br/>Prisma)]
   API --> MG[(MongoDB<br/>CMS)]
@@ -56,14 +56,15 @@ the user's permissions on each request. PostgreSQL holds transactions (orders, s
 holds the website content with drafts and revisions, Redis holds disposable cache and coordination. Thirteen more
 diagrams: [docs/architecture/diagrams.md](docs/architecture/diagrams.md).
 
-## The three portals
+## The portals
 
 | Portal | App | Local | For | Sign-in |
 |---|---|---|---|---|
 | Customer website | `apps/web` | http://localhost:3000 | Visitors and customers | Email + password, or Google (per environment) |
 | Employee portal | `apps/employee` | http://localhost:3002 | Field and nursery staff | Account created by HR, password changed on first sign-in |
 | Admin console | `apps/admin` | http://localhost:3001 | Staff and administrators, by role | Email + password (optional TOTP) |
-| API | `apps/api` | http://localhost:4000/v1/docs | The three apps | Bearer token |
+| Developer console | `apps/developer` | http://localhost:3003 | Super administrators: system status | Same staff account, `super_admin` role |
+| API | `apps/api` | http://localhost:4000/v1/docs | The apps | Bearer token |
 
 ## Screenshots
 
@@ -205,7 +206,7 @@ pnpm dev
 ```
 
 `services:up` starts PostgreSQL (:55433), MongoDB (:57017, replica set) and Redis (:56379) from
-`docker/compose.dev.yml`. Then open the website (:3000), admin (:3001), employee portal (:3002) and API docs
+`docker/compose.dev.yml`. Then open the website (:3000), admin (:3001), employee portal (:3002), developer console (:3003) and API docs
 (http://localhost:4000/v1/docs). Verification and reset emails land in the local inbox at http://127.0.0.1:54324.
 
 Sample staff and employees: `pnpm staff:seed`. First administrator: sign in once, then

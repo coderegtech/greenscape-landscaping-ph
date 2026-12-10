@@ -15,6 +15,7 @@ The build context is always the repository root (`.`): every image needs `packag
 | `web` | Application | `apps/web/Dockerfile` | `.` | (empty) | 3000 | `<domain>` |
 | `admin` | Application | `apps/admin/Dockerfile` | `.` | (empty) | 3001 | `admin.<domain>` |
 | `employee` | Application | `apps/employee/Dockerfile` | `.` | (empty) | 3002 | `employee.<domain>` |
+| `developer` | Application | `apps/developer/Dockerfile` | `.` | (empty) | 3003 | `developer.<domain>` |
 | `postgres` | Database (PostgreSQL 17) | | | | 5432, internal | none |
 | `mongo` | Database (MongoDB) | | | | 27017, internal | none |
 | `redis` | Database (Redis 7) | | | | 6379, internal | none |
@@ -29,7 +30,7 @@ example `apps/web/**`, `packages/**`, `pnpm-lock.yaml`.
 - **Environment** (runtime): the `environment:` block of the same-named service in `docker/compose.prod.yml` is the
   list, with the values from `docker/prod.env.example`. Replace the `postgres`, `mongo` and `redis` host names with
   the internal host names Dokploy shows for the database services. `EMPLOYEE_URL` goes on `api` and `web`, and the
-  employee origin is part of `CORS_ORIGINS` (`docs/deployment/subdomains.md`): the realtime socket refuses any other origin.
+  employee origin is part of `CORS_ORIGINS`. `DEVELOPER_URL` goes on `api`, and that origin is in `CORS_ORIGINS` too (`docs/deployment/subdomains.md`): the realtime socket refuses any other origin.
 - Realtime: Socket.IO shares the API domain and port (path `/v1/realtime`). Dokploy's Traefik forwards WebSocket
   upgrades as is; keep one `api` replica, or add sticky sessions before scaling out (`docs/realtime/README.md` §11).
 - Secrets go in Environment, never in Build Time Arguments.

@@ -52,13 +52,13 @@ The admin menu and dashboard follow the permissions automatically.
 - **Who gets emails**: recipients for new quotations, orders, messages and low stock (stored in the database, the
   environment value as fallback).
 - **Elsewhere**: links to company details and menus, delivery areas and fees, leave types and holidays, users and
-  roles, system.
+  roles.
 
 ---
 
 ## System status
 
-Removed. Server monitoring for the super admin is in [Coolify monitoring](../infrastructure/coolify.md).
+Moved to the [developer console](../developer/portal.md).
 
 ## Audit log
 

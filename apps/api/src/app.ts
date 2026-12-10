@@ -34,7 +34,7 @@ import { attendanceSelfRoutes } from './modules/attendance/routes.ts';
 import { adminRoutes, customerMessageRoutes } from './modules/admin/routes.ts';
 import { analyticsCollectRoutes, analyticsReportRoutes } from './modules/analytics/routes.ts';
 import { systemRoutes } from './modules/system/routes.ts';
-import { coolifyRoutes } from './modules/coolify/routes.ts';
+import { developerRoutes, requestCounters } from './modules/developer/routes.ts';
 import { catalogRoutes, shopRoutes, webhookRoutes } from './modules/shop/routes.ts';
 
 export function createApp(deps: Deps) {
@@ -57,6 +57,7 @@ export function createApp(deps: Deps) {
   );
   app.use(helmet());
   app.use(securityEvents(deps)); // 401/403/429 → security log channel + repeat alerts
+  app.use(requestCounters(deps)); // daily counts for the developer console
   app.use(
     cors({
       origin: (origin, cb) => cb(null, !origin || env.CORS_ORIGINS.includes(origin)), // no Origin = server-to-server
@@ -105,8 +106,8 @@ export function createApp(deps: Deps) {
   app.use('/v1', attendanceSelfRoutes(deps));
   app.use('/v1/admin/assistant', assistantAdminRoutes(deps));
   app.use('/v1/admin/analytics', analyticsReportRoutes(deps));
-  app.use('/v1/admin/coolify', coolifyRoutes(deps));
   app.use('/v1/admin', systemRoutes(deps));
+  app.use('/v1/developer', developerRoutes(deps));
   app.use('/v1/analytics', analyticsCollectRoutes(deps));
   app.use('/v1/admin', adminRoutes(deps));
   app.use('/v1', customerMessageRoutes(deps));

@@ -1,10 +1,10 @@
-// Route coverage matrix (`pnpm docs:inventory`): every page.tsx in the three Next apps, matched against the screenshot
+// Route coverage matrix (`pnpm docs:inventory`): every page.tsx in the Next apps, matched against the screenshot
 // manifest (pnpm docs:capture), the page documentation and the video scenes. Writes docs/overview/route-coverage.md.
 // Drift check: `pnpm docs:inventory --check` exits 1 when a route has no documentation or the file is out of date.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-const APPS = { customer: 'apps/web/app', employee: 'apps/employee/app', admin: 'apps/admin/app' };
+const APPS = { customer: 'apps/web/app', employee: 'apps/employee/app', admin: 'apps/admin/app', developer: 'apps/developer/app' };
 const OUT = 'docs/overview/route-coverage.md';
 // Which documentation page covers a route: first match wins (portal, route prefix).
 const DOCS = [
@@ -13,11 +13,12 @@ const DOCS = [
   ['customer', /^\/(services|projects|gallery)/, 'docs/customer/services-projects-gallery.md'],
   ['customer', /^\/$|^\/(about|stories|testimonials|faq|contact|quote|delivery-policy|privacy|design|\[slug\])/, 'docs/customer/site-pages.md'],
   ['employee', /./, 'docs/employee/portal.md'],
+  ['developer', /./, 'docs/developer/portal.md'],
   ['admin', /^\/(login|mfa|password)$|^\/$|^\/(analytics|notifications)/, 'docs/admin/console.md'],
   ['admin', /^\/(orders|products|inventory|customers|quotations|messages|reports\/sales|settings\/delivery)/, 'docs/admin/commerce.md'],
   ['admin', /^\/cms/, 'docs/admin/cms.md'],
   ['admin', /^\/(employees|attendance|leave|reports\/attendance)/, 'docs/admin/hr.md'],
-  ['admin', /^\/(users|system|settings|audit|assistant)/, 'docs/admin/system.md'],
+  ['admin', /^\/(users|settings|audit|assistant)/, 'docs/admin/system.md'],
 ];
 
 const pages = (dir) => readdirSync(dir).flatMap((n) => {

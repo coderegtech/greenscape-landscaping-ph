@@ -20,7 +20,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
       product="Admin console"
       title="Greenscape Admin"
       lead="Sign in with your work email and password."
-      pitch="Orders, content, people and the health of the site, on one dashboard."
+      pitch="Orders, content and people, on one dashboard."
       footer="Staff accounts are created by an administrator."
     >
       {error && ERRORS[error] && <Notice tone="error">{ERRORS[error]}</Notice>}

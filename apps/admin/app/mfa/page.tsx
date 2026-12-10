@@ -1,7 +1,7 @@
 import { AuthCard } from '@greenscape/ui/form';
 import { safeNext } from '@greenscape/validation';
 import type { Metadata } from 'next';
-import { MfaForm } from '@/components/mfa-form';
+import { MfaForm } from '@greenscape/ui/mfa-form';
 
 export const metadata: Metadata = { title: 'Confirm it’s you' };
 

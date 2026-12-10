@@ -9,7 +9,7 @@ export const short = (ymd: string) => new Date(`${ymd}T00:00:00Z`).toLocaleDateS
  * baseline, a tooltip on hover and keyboard focus, and the same numbers as a table. Colour: the admin green by
  * default; `tone` picks a semantic tone instead (blue for traffic). Both are ≥ 3:1 on the white card.
  */
-export function DailyBars({ title, total, empty, bars, format, head, row, tone, tick = short }: { title: string; total: string; empty: string; bars: Bar[]; format: (v: number) => string; head: string[]; row: (i: number) => string[]; tone?: 'blue' | 'purple'; tick?: (date: string) => string }) {
+export function DailyBars({ title, total, empty, bars, format, head, row, tone }: { title: string; total: string; empty: string; bars: Bar[]; format: (v: number) => string; head: string[]; row: (i: number) => string[]; tone?: 'blue' | 'purple' }) {
   const max = Math.max(...bars.map((d) => d.value), 0);
   if (!max) {
     return (
@@ -42,14 +42,14 @@ export function DailyBars({ title, total, empty, bars, format, head, row, tone, 
         <span className="tabular absolute top-0 left-0 text-xs text-muted">{format(max)}</span>
       </div>
       <div className="flex justify-between text-xs text-muted" aria-hidden>
-        <span>{tick(bars[0]!.date)}</span>
-        <span>{tick(bars.at(-1)!.date)}</span>
+        <span>{short(bars[0]!.date)}</span>
+        <span>{short(bars.at(-1)!.date)}</span>
       </div>
       <details className="text-sm">
         <summary className="cursor-pointer text-ink-2">Show as a table</summary>
         <table className="mt-2 w-full text-sm">
           <thead><tr className="text-left text-muted">{head.map((h, j) => <th key={h} className={`font-normal ${j ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
-          <tbody>{bars.map((d, i) => <tr key={d.date} className="border-t border-rule">{[tick(d.date), ...row(i)].map((c, j) => <td key={j} className={j ? 'tabular text-right' : ''}>{c}</td>)}</tr>)}</tbody>
+          <tbody>{bars.map((d, i) => <tr key={d.date} className="border-t border-rule">{[short(d.date), ...row(i)].map((c, j) => <td key={j} className={j ? 'tabular text-right' : ''}>{c}</td>)}</tr>)}</tbody>
         </table>
       </details>
     </figure>

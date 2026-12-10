@@ -44,8 +44,9 @@ Set in Dokploy's **Environment** tab of each service (or the platform's secret s
 | `WEB_URL` | x | x | x | x | | `https://greenscapelandscapingph.com` |
 | `ADMIN_URL` | x | x | x | | | `https://admin.greenscapelandscapingph.com` |
 | `EMPLOYEE_URL` | x | x | | | | `https://employee.greenscapelandscapingph.com` |
+| `DEVELOPER_URL` | x | | | | | `https://developer.greenscapelandscapingph.com` |
 | `API_PUBLIC_URL` | x | | | | | `https://api.greenscapelandscapingph.com` |
-| `CORS_ORIGINS` | x | | | | | The three portal origins, comma-separated |
+| `CORS_ORIGINS` | x | | | | | The portal and developer console origins, comma-separated |
 | `TRUSTED_PROXY_HOPS` | | x | x | x | | Proxies in front of the app; 1 behind Dokploy's Traefik |
 | `PAYMENT_PROVIDER` | x | | | | | `stripe_test` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | x | | | | yes | Test keys (`sk_test_…`) only |

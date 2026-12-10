@@ -2,7 +2,7 @@
 # approval. Validate with `docker compose -f docker/compose.prod.yml --env-file <secrets.env> config`.
 #
 # - Postgres, Mongo and Redis sit on an internal network: no host ports, no route to the internet.
-# - Only a TLS-terminating proxy in front of web/admin/employee/api should be public (HTTPS + HSTS); it is environment-specific
+# - Only a TLS-terminating proxy in front of web/admin/employee/developer/api should be public (HTTPS + HSTS); it is environment-specific
 #   and not defined here.
 # - Secrets come from an env file kept outside the repository (or the platform's secret store), never from images.
 # - Every app container: non-root, read-only root filesystem, all Linux capabilities dropped, no privilege escalation,
@@ -42,11 +42,12 @@ services:
       PAYMENTS_LIVE_APPROVED: 'false'
       REQUIRE_STAFF_MFA: 'true'
       CACHE_PREFIX: gs:prod
-      # Browsers of all three portals call the API (and open the realtime socket); a missing origin is refused.
-      CORS_ORIGINS: ${WEB_URL:?set WEB_URL},${ADMIN_URL:?set ADMIN_URL},${EMPLOYEE_URL:?set EMPLOYEE_URL}
+      # Browsers of every app call the API (and open the realtime socket); a missing origin is refused.
+      CORS_ORIGINS: ${WEB_URL:?set WEB_URL},${ADMIN_URL:?set ADMIN_URL},${EMPLOYEE_URL:?set EMPLOYEE_URL},${DEVELOPER_URL:?set DEVELOPER_URL}
       WEB_URL: ${WEB_URL:?set WEB_URL}
       ADMIN_URL: ${ADMIN_URL:?set ADMIN_URL}
       EMPLOYEE_URL: ${EMPLOYEE_URL:?set EMPLOYEE_URL}
+      DEVELOPER_URL: ${DEVELOPER_URL:?set DEVELOPER_URL}
       API_PUBLIC_URL: ${API_PUBLIC_URL:?set API_PUBLIC_URL}
       SMTP_URL: ${SMTP_URL}
       SENTRY_DSN: ${SENTRY_DSN}
@@ -102,6 +103,18 @@ services:
     <<: *app
     image: ${REGISTRY:-greenscape}/employee:${TAG:-latest}
     tmpfs: [/tmp, /app/apps/employee/.next/cache]
+    networks: [edge]
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY}
+      WEB_URL: ${WEB_URL:?set WEB_URL}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+    depends_on: [api]
+
+  # Developer console (developer.<domain>): system monitoring, super admin only.
+  developer:
+    <<: *app
+    image: ${REGISTRY:-greenscape}/developer:${TAG:-latest}
+    tmpfs: [/tmp, /app/apps/developer/.next/cache]
     networks: [edge]
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY}

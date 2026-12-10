@@ -17,9 +17,6 @@ export const collections = {
   productContent: 'productContent',
   /** Approved facts staff wrote for the AI assistant (title, body, enabled). */
   assistantKnowledge: 'assistantKnowledge',
-  /** Coolify monitoring: deployment history, and one status sample per poll (kept 7 days). */
-  coolifyDeployments: 'coolifyDeployments',
-  coolifySamples: 'coolifySamples',
 } as const;
 export type CollectionName = (typeof collections)[keyof typeof collections];
 
@@ -49,7 +46,4 @@ export async function ensureIndexes(db: Db) {
   await db.collection('faqs').createIndex({ locale: 1, status: 1, sortOrder: 1 });
   await db.collection('productContent').createIndex({ productId: 1, locale: 1 }, { unique: true });
   await db.collection('assistantKnowledge').createIndex({ enabled: 1, updatedAt: -1 });
-  await db.collection('coolifyDeployments').createIndex({ appUuid: 1, createdAt: -1 });
-  await db.collection('coolifyDeployments').createIndex({ createdAt: -1 });
-  await db.collection('coolifySamples').createIndex({ at: 1 });
 }

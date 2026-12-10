@@ -8,6 +8,7 @@ import { totp } from '../totp';
 export const WEB = process.env.E2E_WEB ?? 'http://localhost:3000';
 export const ADMIN = process.env.E2E_ADMIN ?? 'http://localhost:3001';
 export const EMPLOYEE = process.env.E2E_EMPLOYEE ?? 'http://localhost:3002';
+export const DEVELOPER = process.env.E2E_DEVELOPER ?? 'http://localhost:3003';
 export const API = process.env.E2E_API ?? 'http://localhost:4000';
 /** Synthetic accounts' password: from E2E_PASSWORD, else generated per run (never hardcoded, never logged). */
 export const PASSWORD = process.env.E2E_PASSWORD ?? `Gs-${randomUUID()}-Aa1`;

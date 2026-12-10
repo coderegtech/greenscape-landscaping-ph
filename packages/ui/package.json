@@ -6,6 +6,7 @@
   "exports": {
     "./form": "./src/form.tsx",
     "./auth-forms": "./src/auth-forms.tsx",
+    "./mfa-form": "./src/mfa-form.tsx",
     "./components/*": "./src/components/*.tsx",
     "./layout/*": "./src/layout/*.tsx",
     "./motion/*": "./src/motion/*.tsx",
