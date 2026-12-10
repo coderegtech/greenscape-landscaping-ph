@@ -53,6 +53,12 @@ New document: [service-new-desktop.png](../assets/screenshots/admin/cms/service-
 4. The API copies draft → published in one conditional update, records the revision, deletes the tagged Redis keys
    and calls the website's `/api/revalidate`. The live page changes on the next request.
 
+### Section page preview
+The Home, About and Contact page editor (`components/page-editor.tsx`) previews the saved draft on the website with
+`?cmsPreview=<token>` (valid 1 hour). The website rewrites those three paths to `/cms-preview/[page]`
+(`apps/web/proxy.ts`), which cannot be opened directly (404), is never cached or indexed, and shows "This preview link is
+invalid or has expired" for a bad token.
+
 ### Video notes
 Scene `full-11`: edit one sentence of a sample service, save, preview side by side. Do not publish on a shared
 environment.
