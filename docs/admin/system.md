@@ -58,22 +58,7 @@ The admin menu and dashboard follow the permissions automatically.
 
 ## System status
 
-**URL** `/system` · **Permission** `system.monitor` · **Source** `apps/admin/app/(console)/system/page.tsx`; API
-`/v1/admin/system`
-
-![System status](../assets/screenshots/admin/system/system-desktop.png)
-
-| Section | Shows |
-|---|---|
-| Services | PostgreSQL, MongoDB, Redis, Storage and WebSocket checks with latency, version and uptime; "Down" when one fails |
-| Server errors | 7-day counts of 5xx, 401, 403 and 429 responses |
-| Recent server errors | The last 20, without personal data |
-| Payment webhooks | Failed and stuck webhook events |
-| Push notification jobs | Failed and overdue deliveries |
-
-The API's own health endpoint (`/v1/health`) runs the same dependency checks for uptime monitors.
-
----
+Removed. Server monitoring for the super admin is in [Coolify monitoring](../infrastructure/coolify.md).
 
 ## Audit log
 
@@ -88,19 +73,16 @@ settings) with actor, time, record and before/after values; filter by action, ac
 
 ## AI assistant
 
-**URLs** `/assistant`, `/assistant/knowledge`, `/assistant/conversations`, `/assistant/conversations/[id]` ·
-**Permission** `assistant.manage` (settings, knowledge), `assistant.read` (conversations) · **Source**
+**URLs** `/assistant`, `/assistant/knowledge` ·
+**Permission** `assistant.manage` · **Source**
 `apps/admin/app/(console)/assistant/`, `components/assistant-settings-form.tsx`, `knowledge-manager.tsx`
 
 | Settings | Knowledge |
 |---|---|
 | ![Assistant settings](../assets/screenshots/admin/assistant/assistant-settings-desktop.png) | ![Assistant knowledge](../assets/screenshots/admin/assistant/assistant-knowledge-desktop.png) |
 
-Conversations: [assistant-conversations-desktop.png](../assets/screenshots/admin/assistant/assistant-conversations-desktop.png)
-
-- **Settings**: availability, provider and model (Anthropic or an OpenAI-compatible endpoint), instructions and
-  knowledge, what customers see.
+- **Settings**: availability, instructions and knowledge, what customers see. The AI service and model are set on the
+  server, not here.
 - **Knowledge**: entries the assistant may answer from.
-- **Conversations**: signed-in customers' chats for review.
 
 The assistant needs a provider key in the API environment. Details: [auth/ai-assistant.md](../auth/ai-assistant.md).

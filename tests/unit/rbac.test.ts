@@ -13,7 +13,8 @@ describe('role catalog', () => {
     expect(perms('super_admin')).toEqual([...ALL_PERMISSIONS].sort());
     expect(perms('admin')).not.toContain('roles.manage_super');
     expect(perms('admin')).not.toContain('settings.secrets');
-    expect(perms('admin')).toHaveLength(ALL_PERMISSIONS.length - 2);
+    expect(perms('admin')).not.toContain('system.monitor'); // technical monitoring: super admin only
+    expect(perms('admin')).toHaveLength(ALL_PERMISSIONS.length - 3);
   });
 
   it('staff roles can open the admin app; customers and employees cannot', () => {

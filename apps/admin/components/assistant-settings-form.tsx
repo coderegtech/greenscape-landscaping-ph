@@ -1,16 +1,11 @@
 'use client';
 import { Button } from '@greenscape/ui/components/button';
 import { toast } from '@greenscape/ui/components/sonner';
-import { ASSISTANT_PROVIDERS, ASSISTANT_SOURCES, type AssistantProvider, type AssistantSettings } from '@greenscape/validation';
+import { ASSISTANT_SOURCES, type AssistantSettings } from '@greenscape/validation';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { saveAssistantSettings } from '@/app/(console)/assistant/actions';
 
-const MODEL_HINT: Record<AssistantProvider, string> = {
-  anthropic: 'For example claude-opus-5-5 (default), claude-sonnet-5-5 or claude-haiku-5-5.',
-  openai: 'The model name your OpenAI-compatible service expects.',
-  mock: 'Offline test replies for development. Not available to customers in production.',
-};
 const input = 'border border-rule-strong bg-paper-3 px-3 py-2 font-normal text-ink';
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -23,8 +18,8 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-/** Settings for the website's AI assistant. API keys are not here: they live in the API server's environment. */
-export function AssistantSettingsForm({ settings, providers, production }: { settings: AssistantSettings; providers: Record<string, boolean>; production: boolean }) {
+/** Settings for the website's AI assistant. The AI service itself is set up on the server, not here. */
+export function AssistantSettingsForm({ settings }: { settings: AssistantSettings }) {
   const router = useRouter();
   const [v, setV] = useState(settings);
   const [questions, setQuestions] = useState(settings.suggestedQuestions.join('\n'));
@@ -84,25 +79,6 @@ export function AssistantSettingsForm({ settings, providers, production }: { set
               {label}
             </label>
           ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 text-xl">Provider and model</legend>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Row label="Provider" hint={providers[v.provider] ? MODEL_HINT[v.provider] : 'No API key for this provider on the server yet (see docs/auth/ai-assistant.md).'}>
-            <select value={v.provider} onChange={(e) => set('provider', e.target.value as AssistantProvider)} className={input}>
-              {(Object.keys(ASSISTANT_PROVIDERS) as AssistantProvider[]).filter((p) => !(production && p === 'mock')).map((p) => (
-                <option key={p} value={p}>{ASSISTANT_PROVIDERS[p]}{providers[p] ? '' : ' (not configured)'}</option>
-              ))}
-            </select>
-          </Row>
-          <Row label="Model">
-            <input value={v.model} onChange={(e) => set('model', e.target.value)} className={input} spellCheck={false} />
-          </Row>
-          <Row label="Longest reply (tokens)" hint="256 to 8,000. About 750 words per 1,000 tokens.">
-            <input type="number" min={256} max={8000} step={64} value={v.maxOutputTokens} onChange={(e) => set('maxOutputTokens', Number(e.target.value))} className={input} />
-          </Row>
         </div>
       </fieldset>
 

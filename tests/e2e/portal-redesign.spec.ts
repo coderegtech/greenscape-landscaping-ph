@@ -42,8 +42,7 @@ test.describe('admin console', () => {
     // Real figures from the API: every tile shows a number, the charts and panels are there.
     await expect(page.getByTestId('tile-orders')).toContainText(/\d/);
     await expect(page.getByTestId('tile-sales')).toContainText('₱');
-    for (const panel of ['Sales', 'Waiting for a decision', 'Attendance today', 'Latest orders', 'System status']) await expect(page.getByRole('heading', { name: panel, exact: true })).toBeVisible();
-    await expect(page.getByTestId('api-status')).toHaveText('ok');
+    for (const panel of ['Sales', 'Waiting for a decision', 'Attendance today', 'Latest orders']) await expect(page.getByRole('heading', { name: panel, exact: true })).toBeVisible();
 
     // Collapse to the icon rail; the choice survives a reload; links keep their names for assistive tech.
     const sidebar = page.getByTestId('sidebar');

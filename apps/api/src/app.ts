@@ -33,7 +33,7 @@ import { hrRoutes } from './modules/attendance/admin-routes.ts';
 import { attendanceSelfRoutes } from './modules/attendance/routes.ts';
 import { adminRoutes, customerMessageRoutes } from './modules/admin/routes.ts';
 import { analyticsCollectRoutes, analyticsReportRoutes } from './modules/analytics/routes.ts';
-import { requestCounters, systemRoutes } from './modules/system/routes.ts';
+import { systemRoutes } from './modules/system/routes.ts';
 import { coolifyRoutes } from './modules/coolify/routes.ts';
 import { catalogRoutes, shopRoutes, webhookRoutes } from './modules/shop/routes.ts';
 
@@ -57,7 +57,6 @@ export function createApp(deps: Deps) {
   );
   app.use(helmet());
   app.use(securityEvents(deps)); // 401/403/429 → security log channel + repeat alerts
-  app.use(requestCounters(deps)); // daily 5xx/401/403/429 counts + recent server errors for Admin → System
   app.use(
     cors({
       origin: (origin, cb) => cb(null, !origin || env.CORS_ORIGINS.includes(origin)), // no Origin = server-to-server

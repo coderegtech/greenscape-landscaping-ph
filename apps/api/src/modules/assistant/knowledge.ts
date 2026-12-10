@@ -1,5 +1,5 @@
 import { collections } from '@greenscape/content';
-import { ASSISTANT_SOURCES, AssistantSettings } from '@greenscape/validation';
+import { ASSISTANT_SOURCES, AssistantSettings, type AssistantProvider } from '@greenscape/validation';
 import type { Deps } from '../../lib/deps.ts';
 import { SETTINGS_TAG } from '../../lib/notify.ts';
 import { money } from '../shop/orders.ts';
@@ -8,17 +8,22 @@ export const ASSISTANT_SETTING_KEY = 'assistant';
 export const KNOWLEDGE_TAG = 'assistant-knowledge';
 const KNOWLEDGE_TTL = 300;
 
+export const MAX_OUTPUT_TOKENS = 1024;
+
+/** The AI service and model, decided by which keys the server has. No key: the offline test assistant. */
+export function assistantEngine(env: Deps['env']): { provider: AssistantProvider; model: string } {
+  if (env.ANTHROPIC_API_KEY) return { provider: 'anthropic', model: env.ASSISTANT_MODEL ?? 'claude-opus-5-5' };
+  if (env.OPENAI_COMPAT_BASE_URL && env.OPENAI_COMPAT_API_KEY && env.ASSISTANT_MODEL) return { provider: 'openai', model: env.ASSISTANT_MODEL };
+  return { provider: 'mock', model: 'mock' };
+}
+
 /** Built-in defaults; an admin's saved settings are laid over them. */
 export function defaultSettings(env: Deps['env']): AssistantSettings {
-  const claude = !!env.ANTHROPIC_API_KEY;
   return {
     // Production without a provider key starts switched off rather than serving test answers.
-    enabled: claude || env.NODE_ENV !== 'production',
+    enabled: assistantEngine(env).provider !== 'mock' || env.NODE_ENV !== 'production',
     greeting: "Hi! I'm Greenscape's AI assistant. Ask me about our landscaping services, plants, prices or delivery. A person from our team can take over any time.",
     instructions: '',
-    provider: claude ? 'anthropic' : 'mock',
-    model: claude ? 'claude-opus-5-5' : 'mock',
-    maxOutputTokens: 1024,
     dailyMessagesPerUser: 40,
     retentionDays: 180,
     suggestedQuestions: ['What services do you offer?', 'Do you deliver to my area?', 'Which plants are good for shade?', 'How do I get a quote?'],

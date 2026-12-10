@@ -22,7 +22,7 @@ permissions it needs (`requirePermission`), and a user has only what their roles
   `roles.manage_super`. Nobody changes their own roles or status.
 - **Changes are immediate:** a role change invalidates the user's permission cache; the next request uses the new set.
 - **Audited:** `user.provision`, `user.roles.set`, `user.status.set`, `user.sessions.revoke`, `user.password.initial_set`,
-  `employee.*`; readable in Admin → Audit log (`audit.read`). System status needs `system.monitor`. Both are
-  super admin and admin only.
+  `employee.*`; readable in Admin → Audit log (`audit.read`). Audit logs are for super admin and
+  admin. Coolify monitoring (`system.monitor`) is for the super admin only.
 - **Session narrowing** (Google sessions, temporary passwords, optional MFA): `docs/auth/supabase-authentication.md`.
 - Per-route matrix and object-level rules: `docs/security/authorization-matrix.md`.

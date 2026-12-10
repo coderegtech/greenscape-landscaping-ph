@@ -52,7 +52,6 @@ Phone: [dashboard-mobile.png](../assets/screenshots/admin/dashboard/dashboard-mo
 | Attendance today | Who is in, late, absent; "No active employees yet" when none | Attendance | `attendance.read` |
 | Latest orders / Latest quote requests | Five most recent | Orders / Quotations | `orders.read` / `quotations.read` |
 | Recent content changes | Latest CMS saves and publishes | CMS | `cms.read` |
-| System status | Database, MongoDB, Redis, storage health | System | `system.monitor` |
 
 Real-time: panels refresh when orders, quotations, messages or attendance change. Permission matrix test:
 `permissions.spec.ts` checks dashboard tiles against each of the 8 roles.

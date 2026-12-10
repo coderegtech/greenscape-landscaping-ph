@@ -1,7 +1,7 @@
 # Coolify monitoring
 
 Admin console → **Developer · Infrastructure → Coolify monitoring** (`/infrastructure/coolify`).
-Needs the `system.monitor` permission (administrators and super administrators). It is read-only: the console and the
+Needs the `system.monitor` permission, which only the super administrator holds (`pnpm db:seed` applies role changes). It is read-only: the console and the
 API cannot deploy, restart, stop, roll back or change anything in Coolify.
 
 ## Setup
