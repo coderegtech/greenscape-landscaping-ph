@@ -8,12 +8,14 @@ import { registry } from '../../lib/openapi.ts';
 import { currentAuth, requirePermission } from '../../middleware/auth.ts';
 import { addDays, manilaDate } from '../attendance/time.ts';
 import { check, websocketCheck } from '../health/routes.ts';
+import { sectionRoutes } from './sections.ts';
 
 registry.registerPath({ method: 'get', path: '/v1/developer/system', tags: ['developer'], auth: true, summary: 'Needs an authenticator-app session. Traffic and latency for the last ?minutes=15|60|360|1440, health, storage, daily 5xx/401/403/429 counts, recent server errors, webhook and push-job failures (system.monitor).', responses: { 200: { description: 'status' } } });
 
 const COUNTED = new Set([401, 403, 429]);
 const KEEP_DAYS = 8;
 const RECENT = 20;
+const LOG_KEEP = 500;
 const BUCKET_MS = 5 * 60_000;
 const RANGES = [15, 60, 360, 1440];
 /** Latency histogram upper bounds (ms). shortcut: percentiles are interpolated inside a bound; use an APM if exact ones matter. */
@@ -83,6 +85,10 @@ export function requestCounters({ redis, env }: Pick<Deps, 'redis' | 'env'>): Re
         m.hincrby(bucket, `rn:${route}`, 1).hincrby(bucket, `rms:${route}`, ms);
       }
       if (s >= 500) m.hincrby(bucket, 'e', 1);
+      // The activity log, with the same rule: route pattern only, no paths, ids, query strings, bodies or users.
+      const log = `${env.CACHE_PREFIX}:mon:log`;
+      const pattern = req.route ? `${req.baseUrl}${String(req.route.path)}`.replace(/(?<=.)\/$/, '') : '(no route)';
+      m.lpush(log, JSON.stringify({ at: new Date().toISOString(), method: req.method, route: pattern, status: s, ms, requestId: res.locals.requestId })).ltrim(log, 0, LOG_KEEP - 1).expire(log, 86_400);
       if (s >= 500 || COUNTED.has(s)) {
         const key = `${env.CACHE_PREFIX}:mon:${manilaDate(new Date())}`;
         m.hincrby(key, s >= 500 ? '5xx' : String(s), 1).expire(key, KEEP_DAYS * 86_400);
@@ -97,13 +103,19 @@ export function requestCounters({ redis, env }: Pick<Deps, 'redis' | 'env'>): Re
   };
 }
 
-export function developerRoutes({ db, mongo, redis, cache, storage, realtime, env }: Deps) {
+// The console always needs the authenticator step, even where REQUIRE_STAFF_MFA is off for the other portals.
+const authenticatorSession: RequestHandler = (_req, res, next) => {
+  if (currentAuth(res).aal !== 'aal2') throw new AppError(403, 'MFA_REQUIRED', 'Confirm your sign-in with your authenticator app to open the developer console.');
+  next();
+};
+
+export function developerRoutes(deps: Deps) {
+  const { db, mongo, redis, cache, storage, realtime, env } = deps;
   const r = Router();
+  const guard = [requirePermission('system.monitor'), authenticatorSession];
   const started = Date.now();
 
-  r.get('/system', requirePermission('system.monitor'), async (req, res) => {
-    // The console always needs the authenticator step, even where REQUIRE_STAFF_MFA is off for the other portals.
-    if (currentAuth(res).aal !== 'aal2') throw new AppError(403, 'MFA_REQUIRED', 'Confirm your sign-in with your authenticator app to open the developer console.');
+  r.get('/system', ...guard, async (req, res) => {
     const minutes = RANGES.includes(Number(req.query.minutes)) ? Number(req.query.minutes) : 60;
     const today = manilaDate(new Date());
     const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
@@ -137,5 +149,6 @@ export function developerRoutes({ db, mongo, redis, cache, storage, realtime, en
     });
   });
 
+  sectionRoutes(r, deps, guard);
   return r;
 }

@@ -11,6 +11,24 @@ test('super admin sets up the authenticator and sees the system overview', async
   await signIn(page, u.email);
   await expect(page.getByRole('heading', { name: 'System overview', exact: true })).toBeVisible();
   await expect(page.getByTestId('system-checks')).toContainText('PostgreSQL');
+
+  // Every sidebar page, in the same sign-in (the authenticator is set up once per account), with something real on it.
+  const nav = page.getByTestId('sidebar');
+  for (const [link, content] of [
+    ['Infrastructure', 'Database size'],
+    ['Integrations', 'Web Push'],
+    ['API activity log', '/v1/developer/infrastructure'],
+    ['API documentation', '/v1/developer/system'],
+    ['SEO audit', 'pages need attention'],
+    ['Security & audit', 'Audit log'],
+    ['Configuration', 'NODE_ENV'],
+  ] as const) {
+    await nav.getByRole('link', { name: link, exact: true }).click();
+    await expect(page.getByRole('heading', { name: link, exact: true, level: 2 })).toBeVisible();
+    await expect(page.locator('#main')).toContainText(content);
+  }
+  const download = await page.request.get(`${DEVELOPER}/openapi.json`);
+  expect((await download.json()).paths).toHaveProperty('/v1/developer/system');
 });
 
 test('an administrator is refused', async ({ page }) => {
