@@ -66,12 +66,6 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
     ],
   },
   {
-    title: 'Developer · Infrastructure',
-    items: [
-      { label: 'Coolify monitoring', href: '/infrastructure/coolify', permission: 'system.monitor', ready: true, icon: 'infrastructure' },
-    ],
-  },
-  {
     title: 'Administration',
     items: [
       { label: 'Users', href: '/users', permission: 'users.read', ready: true, icon: 'users' },

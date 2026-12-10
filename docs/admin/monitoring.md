@@ -1,10 +1,5 @@
 # Monitoring
 
-## Coolify monitoring (`system.monitor`: super admin)
-
-Servers and deployments: [infrastructure/coolify.md](../infrastructure/coolify.md). The older System status screen and its
-request counters were removed; use the health endpoints, logs and Sentry below.
-
 ## Admin → Audit log (`audit.read`: super admin and admin)
 
 `GET /v1/admin/audit`, shown at `/audit`: every audited change, newest first, 50 per page, filterable by action prefix

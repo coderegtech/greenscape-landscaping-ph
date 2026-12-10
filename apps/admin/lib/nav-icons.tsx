@@ -1,7 +1,7 @@
 import type { AdminNavGroup } from '@greenscape/ui/layout/admin-shell';
 import {
   Banknote, BarChart3, Bell, BookOpen, Bot, Building2, Calendar, CalendarCheck, CalendarClock, CalendarDays, CircleHelp, ClipboardCheck, ClipboardList, FileBarChart, FileText, FolderOpen, Gauge, Globe,
-  Images, LayoutDashboard, Server, type LucideIcon, MessageSquare, Newspaper, Package, ReceiptText, ScrollText, Settings, ShieldCheck, ShoppingBag,
+  Images, LayoutDashboard, type LucideIcon, MessageSquare, Newspaper, Package, ReceiptText, ScrollText, Settings, ShieldCheck, ShoppingBag,
   Sprout, Star, TrendingUp, UserCog, UserRound, Users, Wallet, Warehouse,
 } from 'lucide-react';
 import type { navFor } from './nav';
@@ -12,7 +12,6 @@ const ICONS: Record<string, LucideIcon> = {
   pages: FileText, services: Sprout, projects: FolderOpen, stories: Newspaper, gallery: Images, testimonials: Star, faqs: CircleHelp, site: Globe,
   employees: UserRound, attendance: CalendarCheck, schedules: CalendarClock, leave: CalendarDays, report: FileBarChart,
   users: UserCog, roles: ShieldCheck, settings: Settings, audit: ScrollText, assistant: Bot, knowledge: BookOpen, approvals: ClipboardCheck, jobs: Building2, calendar: Calendar, workload: ClipboardList, payroll: Banknote, finance: Wallet, performance: Gauge,
-  infrastructure: Server,
 };
 
 export const iconFor = (name: string) => ICONS[name] ?? ClipboardList;

@@ -58,7 +58,7 @@ The admin menu and dashboard follow the permissions automatically.
 
 ## System status
 
-Removed. Server monitoring for the super admin is in [Coolify monitoring](../infrastructure/coolify.md).
+Removed from the admin.
 
 ## Audit log
 

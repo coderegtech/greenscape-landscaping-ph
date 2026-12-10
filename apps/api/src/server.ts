@@ -7,7 +7,6 @@ import { startScheduler } from './lib/publisher.ts';
 import { startShopJobs } from './modules/shop/orders.ts';
 import { startAttendanceJobs } from './modules/attendance/service.ts';
 import { startAssistantJobs } from './modules/assistant/routes.ts';
-import { startCoolifyJobs } from './modules/coolify/service.ts';
 
 const env = readEnv();
 const log = createLogger(env.LOG_LEVEL, env.NODE_ENV === 'development');
@@ -18,7 +17,6 @@ const scheduler = startScheduler(deps);
 const shopJobs = startShopJobs(deps);
 const attendanceJobs = startAttendanceJobs(deps);
 const assistantJobs = startAssistantJobs(deps);
-const coolifyJobs = startCoolifyJobs(deps);
 const pushJobs = deps.notifications.worker.start();
 const server = createApp(deps).listen(env.API_PORT, () => log.info({ port: env.API_PORT }, 'api listening'));
 deps.realtime.attach(server); // Socket.IO shares the API's port and HTTP server
@@ -32,7 +30,6 @@ async function shutdown(signal: string) {
   shopJobs.stop();
   attendanceJobs.stop();
   assistantJobs.stop();
-  coolifyJobs.stop();
   pushJobs.stop();
   server.close(); // closeDeps also closes the open sockets
   await closeDeps(deps);
