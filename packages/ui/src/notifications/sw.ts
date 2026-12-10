@@ -15,17 +15,26 @@ const PUSH = (icon: string, badge: string) => `
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data ? event.data.text() : '' }; }
+  if (!d || typeof d !== 'object') d = {}; // valid JSON that is not an object (null, 3) must still show something
+  const str = (v) => (typeof v === 'string' ? v : undefined);
   event.waitUntil((async () => {
     // A tab the person is looking at already shows this in the app (live stream + toast): no second, system-level copy.
     // Except the test alert, which is sent from a focused tab precisely to see the system notification.
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (d.type !== 'push.test' && wins.some((w) => w.visibilityState === 'visible' && w.focused)) return;
-    await self.registration.showNotification(d.title || 'Greenscape', {
-      body: d.body || '',
+    // Safari revokes a subscription whose pushes show nothing, so Apple's push service always gets a system notification.
+    if (d.type !== 'push.test' && wins.some((w) => w.visibilityState === 'visible' && w.focused)) {
+      const sub = await self.registration.pushManager.getSubscription();
+      if (!sub || !sub.endpoint.includes('web.push.apple.com')) return;
+    }
+    await self.registration.showNotification(str(d.title) || 'Greenscape', {
+      body: str(d.body) || '',
       icon: ${JSON.stringify(icon)},
       badge: ${JSON.stringify(badge)},
-      tag: d.tag, // same id = replaces instead of stacking
-      data: { url: d.url || '/' },
+      tag: str(d.tag), // same id = replaces instead of stacking
+      timestamp: typeof d.timestamp === 'number' ? d.timestamp : Date.now(),
+      image: str(d.image),
+      actions: [{ action: 'open', title: 'Open' }, { action: 'dismiss', title: 'Dismiss' }], // browsers without actions ignore them
+      data: { url: str(d.url) || '/', category: str(d.category) },
       requireInteraction: d.priority === 'URGENT',
     });
   })());
@@ -33,6 +42,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (event.action === 'dismiss') return;
   let url = new URL('/', self.location.origin);
   try {
     const u = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin);
@@ -40,13 +50,17 @@ self.addEventListener('notificationclick', (event) => {
   } catch {}
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const open = wins.find((w) => new URL(w.url).origin === self.location.origin);
+    const mine = wins.filter((w) => new URL(w.url).origin === self.location.origin);
+    const open = mine.find((w) => w.url === url.href) || mine[0];
     if (open) {
-      await open.focus();
-      if ('navigate' in open) await open.navigate(url.href).catch(() => {});
-    } else {
-      await self.clients.openWindow(url.href);
+      try {
+        await open.focus();
+        if (open.url === url.href) return;
+        // Rejects for a tab this worker does not control: open the page instead of leaving the person elsewhere.
+        if (await open.navigate(url.href)) return;
+      } catch {}
     }
+    await self.clients.openWindow(url.href);
   })());
 });
 `;
