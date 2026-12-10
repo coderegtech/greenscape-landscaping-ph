@@ -1,8 +1,9 @@
-import { CmsPageView, pageMetadata } from '@/lib/page';
+import { SitePage } from '@/components/site-page';
+import { loadSitePage, sitePageMetadata } from '@/lib/page';
 
 export const revalidate = 300;
-export const generateMetadata = () => pageMetadata('about', '/about');
+export const generateMetadata = () => sitePageMetadata('about', '/about');
 
-export default function Page() {
-  return <CmsPageView slug="about" />;
+export default async function Page() {
+  return <SitePage page={await loadSitePage('about')} />;
 }

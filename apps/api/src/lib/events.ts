@@ -36,6 +36,7 @@ export interface AppEvents {
   'order.created': { orderId: string };
   'catalog.changed': { what: 'products' | 'inventory'; id?: string };
   'cms.published': { type: string; slug: string };
+  'cms.review_requested': { slug: string; userId: string };
 }
 export type EventName = keyof AppEvents;
 type Handler<K extends EventName> = (payload: AppEvents[K]) => unknown;

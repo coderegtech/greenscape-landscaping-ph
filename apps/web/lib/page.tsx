@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Accents } from '@/components/decorations/accents';
 import type { AccentSet } from '@/components/decorations/config';
 import { Sections } from '@/components/sections';
-import { type CmsPage, cms, type MediaRef } from './cms';
+import { type CmsPage, type CmsSitePage, cms, type MediaRef } from './cms';
 
 /** Metadata from a CMS document's SEO fields, with an Open Graph image when one is known. */
 export function seoMetadata(seo: { title?: string; description?: string } | undefined, fallbackTitle: string, image?: MediaRef, path?: string): Metadata {
@@ -22,6 +22,19 @@ export async function pageMetadata(slug: string, path: string): Promise<Metadata
   if (!page) return {};
   const hero = page.sections.find((s) => s.type === 'hero');
   return seoMetadata(page.seo, page.title, hero?.type === 'hero' ? hero.slides[0]?.image : undefined, path);
+}
+
+export async function loadSitePage(key: string): Promise<CmsSitePage> {
+  const page = await cms.sitePage(key);
+  if (!page) notFound();
+  return page;
+}
+
+export async function sitePageMetadata(key: string, path: string): Promise<Metadata> {
+  const page = await loadSitePage(key);
+  const hero = page.content.sections.hero as { photos?: { image: MediaRef }[]; image?: MediaRef } | undefined;
+  const image = page.seo.ogImage ?? hero?.photos?.[0]?.image ?? hero?.image;
+  return { ...seoMetadata(page.seo, page.title, image, path), ...(page.seo.noindex ? { robots: { index: false } } : {}) };
 }
 
 /** Type-led page header for pages without a hero section; `decor` adds botanical accents in its margins (public pages). */

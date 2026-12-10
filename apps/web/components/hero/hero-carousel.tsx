@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { MediaRef } from '@/lib/cms';
 import { HeroWindow } from './hero-window';
+import { focal } from '@/lib/focal';
 
 const OPEN_MS = 4500;
 const SHUT_MS = 1500; // long enough for the leaves to close before the photo changes
@@ -54,7 +55,7 @@ export function HeroCarousel({ photos }: { photos: MediaRef[] }) {
       <div className="absolute inset-x-0 top-[37.43%] bottom-0 overflow-clip rounded-b-md bg-paper-3">
         {live.map((p, i) => (
           <div key={p.url} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${live.length}`} aria-hidden={i !== active} className="bh-slide absolute inset-0" data-active={i === active || undefined}>
-            <Image src={p.url} alt={p.alt} fill priority={i === 0} sizes="(min-width: 64rem) 34rem, 90vw" placeholder={p.blurDataUrl ? 'blur' : 'empty'} blurDataURL={p.blurDataUrl} className="object-cover" onError={() => setBroken((b) => [...b, p.url])} />
+            <Image src={p.url} alt={p.alt} fill priority={i === 0} sizes="(min-width: 64rem) 34rem, 90vw" placeholder={p.blurDataUrl ? 'blur' : 'empty'} blurDataURL={p.blurDataUrl} className="object-cover" style={{ objectPosition: focal(p) }} onError={() => setBroken((b) => [...b, p.url])} />
           </div>
         ))}
       </div>

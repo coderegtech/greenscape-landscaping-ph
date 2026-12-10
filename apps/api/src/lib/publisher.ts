@@ -52,19 +52,20 @@ export async function snapshot({ mongo }: Pick<Deps, 'mongo'>, type: ContentType
 }
 
 /** Copies draft → published atomically and makes the document live. */
-export async function publishNow(deps: Pick<Deps, 'mongo' | 'cache' | 'env' | 'log' | 'events'>, type: ContentType, slug: string, locale: string, userId: string) {
+export async function publishNow(deps: Pick<Deps, 'mongo' | 'cache' | 'env' | 'log' | 'events'>, type: ContentType, slug: string, locale: string, userId: string, scheduled = false) {
   const coll = deps.mongo.db.collection(CONTENT_TYPES[type].collection);
   const doc = await coll.findOne({ slug, locale });
-  if (!doc?.draft) return null;
+  const body = scheduled && doc?.scheduled ? doc.scheduled : doc?.draft;
+  if (!doc || !body) return null;
   const now = new Date();
   const revision = (doc.revision ?? 0) + 1;
   const res = await coll.findOneAndUpdate(
     { slug, locale, revision: doc.revision }, // optimistic: fail if someone saved in between
-    { $set: { published: doc.draft, status: 'published', publishedAt: now, revision, updatedAt: now, updatedBy: userId }, $unset: { publishAt: '' } },
+    { $set: { published: body, status: 'published', publishedAt: now, revision, updatedAt: now, updatedBy: userId }, $unset: { publishAt: '', scheduled: '' } },
     { returnDocument: 'after' },
   );
   if (!res) return null;
-  await snapshot(deps, type, res as never, userId, 'published');
+  await snapshot(deps, type, { ...res, draft: body } as never, userId, 'published');
   await invalidate(deps, tagsFor(type, slug));
   await deps.events.emit('cms.published', { type, slug });
   return res;
@@ -79,7 +80,7 @@ export function startScheduler(deps: Deps, everyMs = 60_000) {
     for (const type of Object.keys(CONTENT_TYPES) as ContentType[]) {
       const due = await deps.mongo.db.collection(CONTENT_TYPES[type].collection).find({ publishAt: { $lte: new Date() } }, { projection: { slug: 1, locale: 1, updatedBy: 1 } }).toArray();
       for (const d of due) {
-        await publishNow(deps, type, d.slug, d.locale, d.updatedBy ?? 'scheduler');
+        await publishNow(deps, type, d.slug, d.locale, d.updatedBy ?? 'scheduler', true);
         deps.log.info({ type, slug: d.slug }, 'scheduled publish');
       }
     }

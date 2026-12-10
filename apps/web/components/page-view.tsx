@@ -10,6 +10,7 @@ export function PageView() {
   const path = usePathname();
   const first = useRef(true);
   useEffect(() => {
+    if (location.search.includes('cmsPreview=')) return; // staff looking at a draft
     const body = JSON.stringify({ path, referrer: first.current ? document.referrer : '' });
     first.current = false;
     if (!navigator.sendBeacon?.('/api/collect', body)) void fetch('/api/collect', { method: 'POST', body, keepalive: true }).catch(() => undefined);

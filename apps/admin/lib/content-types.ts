@@ -7,11 +7,11 @@ export type Field =
   | { kind: 'toggle'; key: string; label: string; hint?: string }
   | { kind: 'select'; key: string; label: string; options: Record<string, string>; required?: boolean }
   | { kind: 'richtext'; key: string; label: string; hint?: string; required?: boolean }
-  | { kind: 'image'; key: string; label: string; hint?: string; required?: boolean }
+  | { kind: 'image'; key: string; label: string; hint?: string; required?: boolean; focal?: boolean }
   | { kind: 'images'; key: string; label: string; hint?: string; min?: number }
   | { kind: 'stringList'; key: string; label: string; hint?: string; itemLabel: string }
   | { kind: 'group'; key: string; label: string; fields: Field[]; optional?: boolean }
-  | { kind: 'list'; key: string; label: string; itemLabel: string; fields: Field[]; newItem: () => Record<string, unknown>; titleKey?: string }
+  | { kind: 'list'; key: string; label: string; itemLabel: string; fields: Field[]; newItem: () => Record<string, unknown>; titleKey?: string; maxItems?: number }
   | { kind: 'sections'; key: string; label: string };
 
 export const EMPTY_DOC = { type: 'doc', content: [] };

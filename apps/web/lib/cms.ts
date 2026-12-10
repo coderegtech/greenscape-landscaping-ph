@@ -1,5 +1,5 @@
 import 'server-only';
-import type { ArticleBody, MediaRef, PageBody, ProjectBody, RichTextNode, Section, ServiceBody } from '@greenscape/content';
+import type { ArticleBody, MediaRef, PageBody, PageContent, ProjectBody, RichTextNode, Section, ServiceBody } from '@greenscape/content';
 import { draftMode } from 'next/headers';
 import type { z } from 'zod';
 
@@ -58,7 +58,19 @@ export interface SiteData {
   nav: { main?: NavItem[]; footer?: NavItem[] };
 }
 
+/** Home, About and Contact: fixed sections (see @greenscape/content pages.ts). */
+export type CmsSitePage = Omit<Envelope, 'seo'> & { title: string; seo: Envelope['seo'] & { noindex?: boolean }; content: PageContent };
+
+/** The saved draft for the editor's preview; null when the API refuses the token. */
+export async function previewSitePage(key: string, token: string): Promise<CmsSitePage | null> {
+  const res = await fetch(`${API()}/v1/cms/pages/${key}`, { cache: 'no-store', headers: { 'x-cms-preview': token }, signal: AbortSignal.timeout(8000) });
+  if (res.status === 401) return null;
+  if (!res.ok) throw new CmsUnavailable(`CMS preview ${key} → ${res.status}`);
+  return readJson<CmsSitePage>(res);
+}
+
 export const cms = {
+  sitePage: (key: string) => get<CmsSitePage>(`/pages/${key}`, ['cms:pages', `cms:pages:${key}`]),
   site: () => get<SiteData>('/site', ['cms:site']),
   page: (slug: string) => get<CmsPage>(`/pages/${slug}`, ['cms:pages', `cms:pages:${slug}`], true),
   services: () => get<ServiceSummary[]>('/services', ['cms:services']).then((x) => x ?? []),

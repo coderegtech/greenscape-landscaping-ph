@@ -1,5 +1,6 @@
 import { refreshSession } from '@greenscape/auth/next';
 import { NextResponse, type NextRequest } from 'next/server';
+import { adminOrigin, contentSecurityPolicy } from './lib/csp';
 import { LEGACY_PRODUCT_PATHS, LEGACY_STORY_PATHS } from './lib/legacy-redirects';
 
 const PROTECTED = ['/account', '/messages', '/checkout'];
@@ -21,8 +22,38 @@ async function legacyById(request: NextRequest, lookup: string, base: string) {
   return NextResponse.redirect(new URL(to, request.url), 301);
 }
 
+// Section pages the admin editor can preview (@greenscape/content pages.ts).
+const SECTION_PAGES: Record<string, string> = { '/': 'home', '/about': 'about', '/contact': 'contact' };
+
+/**
+ * `?cmsPreview=<token>` shows the saved draft, from a separate always-dynamic route so the public pages stay static.
+ * Only the token's shape is checked here; the API verifies it.
+ */
+function cmsPreview(request: NextRequest, token: string, key: string) {
+  const headers = new Headers(request.headers);
+  headers.delete('x-cms-preview');
+  if (/^\d{1,16}\.[A-Za-z0-9_-]{43}$/.test(token)) headers.set('x-cms-preview', token);
+  const url = request.nextUrl.clone();
+  url.pathname = `/cms-preview/${key}`;
+  const response = NextResponse.rewrite(url, { request: { headers } });
+  response.headers.set('Content-Security-Policy', contentSecurityPolicy(adminOrigin()));
+  response.headers.set('Cache-Control', 'private, no-store');
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // The preview route is reachable only through the rewrite below.
+  if (pathname.startsWith('/cms-preview')) return new NextResponse('Not found', { status: 404 });
+  const token = request.nextUrl.searchParams.get('cmsPreview');
+  if (token !== null) {
+    if (SECTION_PAGES[pathname]) return cmsPreview(request, token, SECTION_PAGES[pathname]);
+    // Elsewhere the parameter would only switch the framing headers off.
+    const clean = request.nextUrl.clone();
+    clean.searchParams.delete('cmsPreview');
+    return NextResponse.redirect(clean);
+  }
   if (LEGACY_STORY_PATHS.has(pathname)) return legacyById(request, '/v1/cms/articles/legacy', '/stories');
   if (LEGACY_PRODUCT_PATHS.has(pathname)) return legacyById(request, '/v1/shop/legacy', '/shop');
   // The staff page moved to its own portal (separate sign-in, host-only session).

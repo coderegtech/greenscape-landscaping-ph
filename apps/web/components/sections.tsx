@@ -13,6 +13,7 @@ import { ContactDetails } from './contact-details';
 import { Accents } from './decorations/accents';
 import { BotanicalHero } from './hero/botanical-hero';
 import { RichText } from './rich-text';
+import { focal } from '@/lib/focal';
 
 const linkButton = (href: string, label: string, variant: 'primary' | 'secondary' = 'primary') => (
   <Button asChild variant={variant}>
@@ -23,13 +24,13 @@ const linkButton = (href: string, label: string, variant: 'primary' | 'secondary
 );
 
 /** Renders one CMS section. Each section owns its heading id so the page outline stays h1 → h2 → h3. */
-async function RenderSection({ s, i, pageTitle, slug }: { s: Section; i: number; pageTitle: string; slug?: string }) {
-  const hid = `s${i}-${s.type}`;
+async function RenderSection({ s, i, pageTitle, slug, idPrefix = '' }: { s: Section; i: number; pageTitle: string; slug?: string; idPrefix?: string }) {
+  const hid = `s${idPrefix}${i}-${s.type}`;
   switch (s.type) {
     case 'hero': {
       // One still slide: auto-rotating carousels hurt accessibility and LCP (Hallmark floor); extra slides feed the gallery.
       const slide = s.slides[0]!;
-      if (slug === 'home' && i === 0) {
+      if (slug === 'home') {
         // The home page's botanical hero: every slide photo (the old site's carousel) slides through the arch, the
         // portrait one first since it fits the arch best.
         const images = s.slides.map((x) => x.image);
@@ -43,7 +44,7 @@ async function RenderSection({ s, i, pageTitle, slug }: { s: Section; i: number;
         <PageHero
           title={slide.headline}
           lead={slide.subheadline}
-          image={{ src: slide.image.url, alt: slide.image.alt, blurDataUrl: slide.image.blurDataUrl, width: slide.image.width, height: slide.image.height }}
+          image={{ src: slide.image.url, alt: slide.image.alt, blurDataUrl: slide.image.blurDataUrl, width: slide.image.width, height: slide.image.height, position: focal(slide.image) }}
           // About: the team photo is wide; show all of it above the fold instead of cropping it into the split frame.
           layout={slug === 'about' ? 'wide' : 'split'}
           decor={slug === 'about' ? <Accents set="editorial" /> : undefined}
@@ -167,7 +168,7 @@ async function RenderSection({ s, i, pageTitle, slug }: { s: Section; i: number;
             </Reveal>
             {s.image && (
               <Reveal kind="mask">
-                <Photo src={s.image.url} alt={s.image.alt} blurDataUrl={s.image.blurDataUrl} ratio="4 / 3" sizes="(min-width: 64rem) 50vw, 100vw" className="gs-parallax" />
+                <Photo src={s.image.url} alt={s.image.alt} blurDataUrl={s.image.blurDataUrl} ratio="4 / 3" sizes="(min-width: 64rem) 50vw, 100vw" className="gs-parallax" style={{ objectPosition: focal(s.image) }} />
               </Reveal>
             )}
           </div>
@@ -200,7 +201,7 @@ async function RenderSection({ s, i, pageTitle, slug }: { s: Section; i: number;
       );
     case 'cta':
     case 'quoteForm':
-      return <QuoteBand id={hid} headline={s.type === 'cta' ? s.headline : undefined} body={s.type === 'cta' ? s.body : undefined} />;
+      return <QuoteBand id={hid} headline={s.type === 'cta' ? s.headline : undefined} body={s.type === 'cta' ? s.body : undefined} cta={s.type === 'cta' ? s.cta : undefined} />;
     case 'contact':
       return (
         <Band labelledBy={hid}>
@@ -216,7 +217,7 @@ async function RenderSection({ s, i, pageTitle, slug }: { s: Section; i: number;
 }
 
 /** The cream band: the page's one invitation to request a quote. */
-export function QuoteBand({ id, headline, body }: { id: string; headline?: string; body?: string }) {
+export function QuoteBand({ id, headline, body, cta }: { id: string; headline?: string; body?: string; cta?: { label: string; href: string } }) {
   return (
     <Band decor={<Accents set="cta" />} band="cream" labelledBy={id}>
       <Reveal className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
@@ -224,17 +225,17 @@ export function QuoteBand({ id, headline, body }: { id: string; headline?: strin
           <h2 id={id} className="text-4xl md:text-display-s">{headline ?? 'Tell us about your garden.'}</h2>
           <p className="text-lg">{body ?? 'A site visit inside Puerto Princesa City is free. We reply to every request within one working day.'}</p>
         </div>
-        {linkButton('/quote', 'Request a quote')}
+        {linkButton(cta?.href ?? '/quote', cta?.label ?? 'Request a quote')}
       </Reveal>
     </Band>
   );
 }
 
-export async function Sections({ sections, pageTitle, slug }: { sections: Section[]; pageTitle: string; slug?: string }) {
+export async function Sections({ sections, pageTitle, slug, idPrefix }: { sections: Section[]; pageTitle: string; slug?: string; idPrefix?: string }) {
   return (
     <>
       {sections.map((s, i) => (
-        <RenderSection key={i} s={s} i={i} pageTitle={pageTitle} slug={slug} />
+        <RenderSection key={i} s={s} i={i} pageTitle={pageTitle} slug={slug} idPrefix={idPrefix} />
       ))}
     </>
   );
