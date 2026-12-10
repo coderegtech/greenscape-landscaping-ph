@@ -31,11 +31,13 @@ async function RenderSection({ s, i, pageTitle, slug }: { s: Section; i: number;
       const slide = s.slides[0]!;
       if (slug === 'home' && i === 0) {
         // The home page's botanical hero: every slide photo (the old site's carousel) slides through the arch, the
-        // portrait one first since it fits the arch best; another slide sits in the inset circle.
+        // portrait one first since it fits the arch best.
         const images = s.slides.map((x) => x.image);
         const photo = images.find((m) => (m.height ?? 0) > (m.width ?? 0)) ?? slide.image;
-        const inset = images.find((m) => m.url !== photo.url);
-        return <BotanicalHero title={slide.headline} lead={slide.subheadline} photos={[photo, ...images.filter((m) => m.url !== photo.url)]} inset={inset} />;
+        // Featured project covers follow the slides, so the window still has photos if a slide file is missing.
+        const covers = (await cms.projects({ featured: true, limit: 4 })).map((p) => p.cover);
+        const photos = [...new Map([photo, ...images, ...covers].map((m) => [m.url, m])).values()];
+        return <BotanicalHero title={slide.headline} lead={slide.subheadline} photos={photos} />;
       }
       return (
         <PageHero

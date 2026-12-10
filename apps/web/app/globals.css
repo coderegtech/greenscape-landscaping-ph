@@ -20,7 +20,7 @@
 .bh-front { z-index: 20; }
 .bh-deco > svg { display: block; width: 100%; height: auto; transform: rotate(var(--r0, 0deg)); transform-origin: var(--origin, 50% 85%); }
 .bh-visual > .bh-deco.bh-mid { z-index: 2; }
-.bh-photo, .bh-inset { position: relative; z-index: 1; }
+.bh-photo { position: relative; z-index: 1; }
 
 @keyframes bh-appear { from { opacity: 0; } }
 @keyframes bh-breeze {
@@ -38,7 +38,6 @@
 .bh-rise { animation: gs-rise-in 760ms var(--ease-out) both; animation-delay: var(--at, 0ms); }
 .bh-word { animation: bh-word 760ms var(--ease-out) both; animation-delay: calc(260ms + var(--w, 0) * 85ms); }
 .bh-photo { animation: bh-photo-in 1100ms var(--ease-out) 380ms both; transition: box-shadow var(--dur-long) var(--ease-out), translate var(--dur-long) var(--ease-out); }
-.bh-inset { animation: bh-photo-in 1100ms var(--ease-out) 620ms both; }
 [data-magnetic] { transition-property: background-color, border-color, color, transform, translate; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -63,6 +62,17 @@
 /* Hero carousel (components/hero/hero-carousel.tsx): slides crossfade; the incoming photo settles from 1.04. */
 .bh-slide { opacity: 0; scale: 1.04; transition: opacity 1000ms var(--ease-in-out), scale 1800ms var(--ease-out); }
 .bh-slide[data-active] { opacity: 1; scale: 1; }
+
+/* Hero window (components/hero/hero-window.tsx): open towards the viewer by default; [data-shut] closes both leaves. */
+.hw-leaf { transform: rotateY(var(--swing)); transition: transform 1200ms var(--ease-in-out); }
+/* past 90° so the leaves clear the photo; short of that they hide edge-on at the hinge */
+.hw-leaf-l { --swing: -105deg; transform-origin: left; }
+.hw-leaf-r { --swing: 105deg; transform-origin: right; }
+[data-shut] .hw-leaf { --swing: 0deg; }
+@keyframes hw-open { from { transform: rotateY(0deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hw-leaf { animation: hw-open 1400ms var(--ease-in-out) 1500ms backwards; }
+}
 
 /* ─────────── Cursor follower (components/cursor.tsx). Fine pointers only; off under reduced motion. ─────────── */
 .gs-cursor { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; translate: -100px -100px; transition: opacity var(--dur-short) var(--ease-out); }

@@ -76,7 +76,7 @@ test('footer is the forest band; the cart icon appears only in the shop', async 
   await expect(page.getByRole('link', { name: /^Cart,/ })).toBeVisible();
 });
 
-test.describe('photo carousel in the arch', () => {
+test.describe('photo carousel in the window', () => {
   const slides = (page: import('@playwright/test').Page) => page.locator('[data-hero] [aria-roledescription="slide"]');
 
   test('shows every hero slide photo, one at a time, with a pause button and no dots', async ({ page }) => {
@@ -87,14 +87,17 @@ test.describe('photo carousel in the arch', () => {
     expect(n).toBeGreaterThan(1);
     await expect(carousel.getByRole('button', { name: /^Show photo/ })).toHaveCount(0);
     await expect(slides(page).nth(0)).toHaveAttribute('aria-hidden', 'false');
-    // Auto-advance (5.5 s) with the pointer away from the hero.
+    // With the pointer away from the hero: the window closes (4.5 s), then opens on the next photo (1.5 s later).
     await page.mouse.move(2, 2);
-    await page.clock.runFor(6000);
+    await page.clock.runFor(4600);
+    await expect(page.locator('[data-hero] [data-shut]')).toHaveCount(1);
+    await page.clock.runFor(1600);
     await expect(slides(page).nth(1)).toHaveAttribute('aria-hidden', 'false');
     await expect(slides(page).nth(0)).toHaveAttribute('aria-hidden', 'true');
     // Paused: nothing moves.
-    await carousel.getByRole('button', { name: 'Pause slideshow' }).click();
-    await page.mouse.move(2, 2);
+    // The button only shows on keyboard focus; focus also holds the window, so leave it again.
+    await carousel.getByRole('button', { name: 'Pause slideshow' }).press('Enter');
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await page.clock.runFor(12_000);
     await expect(slides(page).nth(1)).toHaveAttribute('aria-hidden', 'false');
     await expect(carousel.getByRole('button', { name: 'Play slideshow' })).toBeVisible();
