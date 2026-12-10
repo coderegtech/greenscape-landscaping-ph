@@ -1,8 +1,8 @@
 import { api } from '@greenscape/auth/api';
 import { EmptyState, PageHeader, Panel, StatCard, StatusPill, type StatProps, type Tone } from '@greenscape/ui/layout/dashboard';
-import { HealthResponse, PAYROLL_STATUSES, z } from '@greenscape/validation';
+import { PAYROLL_STATUSES, z } from '@greenscape/validation';
 import {
-  Activity, Banknote, Building2, CalendarCheck, CalendarDays, CircleCheck, CircleX, ClipboardCheck, Clock, Eye, FilePen, Inbox, MessageSquare, PackageCheck, ReceiptText,
+  Banknote, Building2, CalendarCheck, CalendarDays, ClipboardCheck, Clock, Eye, FilePen, Inbox, MessageSquare, PackageCheck, ReceiptText,
   ShoppingBag, Star, TrendingUp, Users, Warehouse,
 } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -53,9 +53,8 @@ const row = 'flex items-center justify-between gap-3 border-b border-rule py-2.5
 
 export default async function AdminHome() {
   const me = await getStaff();
-  const [ov, health, traffic] = await Promise.all([
+  const [ov, traffic] = await Promise.all([
     getOverview(),
-    api('/v1/health', HealthResponse).catch(() => null),
     me && can(me, 'analytics.read') ? api('/v1/admin/analytics?days=7', Traffic).catch(() => null) : null,
   ]);
   const failed = !ov;
@@ -233,19 +232,6 @@ export default async function AdminHome() {
           </Panel>
         )}
       </div>
-
-      <Panel id="status" title="System status" tone={health?.status === 'ok' ? 'green' : 'red'} icon={<Activity />} action={me && can(me, 'system.monitor') ? { label: 'System monitoring', href: '/system' } : undefined} index={8}>
-        {health ? (
-          <ul className="flex flex-wrap gap-2">
-            <li><StatusPill tone={health.status === 'ok' ? 'green' : health.status === 'degraded' ? 'orange' : 'red'} icon={health.status === 'ok' ? <CircleCheck aria-hidden /> : <CircleX aria-hidden />}>API <span data-testid="api-status">{health.status}</span></StatusPill></li>
-            {Object.entries(health.checks).map(([name, c]) => (
-              <li key={name}><StatusPill tone={c.ok ? 'green' : 'red'} icon={c.ok ? <CircleCheck aria-hidden /> : <CircleX aria-hidden />}>{name} {c.ok ? (c.detail ?? `${c.latencyMs} ms`) : 'down'}</StatusPill></li>
-            ))}
-          </ul>
-        ) : (
-          <StatusPill tone="red" icon={<CircleX aria-hidden />} data-testid="api-status">API unreachable</StatusPill>
-        )}
-      </Panel>
     </div>
   );
 }

@@ -17,8 +17,7 @@ let docId = '';
 let conversationId = '';
 
 const settings = (over: Record<string, unknown> = {}) => ({
-  enabled: true, greeting: 'Hello from the test', instructions: '', provider: 'mock', model: 'mock', maxOutputTokens: 512,
-  dailyMessagesPerUser: 3, retentionDays: 30, suggestedQuestions: ['What services do you offer?'],
+  enabled: true, greeting: 'Hello from the test', instructions: '', dailyMessagesPerUser: 3, retentionDays: 30, suggestedQuestions: ['What services do you offer?'],
   sources: { site: true, services: true, faqs: true, products: true, delivery: true }, ...over,
 });
 
@@ -81,16 +80,19 @@ describe('assistant: access', () => {
     await request(app).post('/v1/assistant/messages').send({ message: 'hi' }).expect(401);
     await request(app).get('/v1/assistant/conversations').expect(401);
   });
-  it('limits settings to assistant.manage and conversations to assistant.read', async () => {
+  it('limits settings to assistant.manage; no staff screen shows customer chats', async () => {
     await request(app).get('/v1/admin/assistant/settings').set(as(tok.customer!)).expect(403);
     const s = await request(app).get('/v1/admin/assistant/settings').set(as(tok.content!)).expect(200);
-    expect(s.body.providers).toEqual({ anthropic: false, openai: false, mock: true });
+    expect(s.body.connected).toBe(false);
+    expect(s.body.settings).not.toHaveProperty('provider');
+    expect(s.body.settings).not.toHaveProperty('model');
     expect(JSON.stringify(s.body)).not.toMatch(/sk-|api_?key/i); // keys never leave the server
-    await request(app).get('/v1/admin/assistant/conversations').set(as(tok.content!)).expect(403);
-    await request(app).get('/v1/admin/assistant/usage').set(as(tok.customer!)).expect(403);
+    await request(app).get('/v1/admin/assistant/conversations').set(as(tok.admin!)).expect(404);
+    await request(app).get('/v1/admin/assistant/usage').set(as(tok.admin!)).expect(404);
   });
-  it('refuses a provider that has no key on the server', async () => {
-    await request(app).put('/v1/admin/assistant/settings').set(as(tok.admin!)).send(settings({ provider: 'anthropic', model: 'claude-opus-5-5' })).expect(400);
+  it('ignores a provider or model sent by the browser', async () => {
+    const r = await request(app).put('/v1/admin/assistant/settings').set(as(tok.admin!)).send({ ...settings(), provider: 'anthropic', model: 'claude-opus-5-5' }).expect(200);
+    expect(r.body.settings).not.toHaveProperty('provider');
   });
 });
 
@@ -138,17 +140,6 @@ describe('assistant: chat', () => {
 });
 
 describe('assistant: admin', () => {
-  it('reports usage without message content', async () => {
-    const r = await request(app).get('/v1/admin/assistant/usage').set(as(tok.admin!)).expect(200);
-    expect(r.body.days.at(-1).messages).toBeGreaterThanOrEqual(3);
-    expect(JSON.stringify(r.body)).not.toContain('bamboo');
-  });
-  it('lets an admin read a conversation, and logs that they did', async () => {
-    const list = await request(app).get('/v1/admin/assistant/conversations?status=escalated').set(as(tok.admin!)).expect(200);
-    expect(list.body.rows.some((c: { id: string }) => c.id === conversationId)).toBe(true);
-    await request(app).get(`/v1/admin/assistant/conversations/${conversationId}`).set(as(tok.admin!)).expect(200);
-    expect(await deps.db.auditLog.count({ where: { action: 'assistant.conversation.view', entityId: conversationId } })).toBe(1);
-  });
   it('edits and removes knowledge documents (audited)', async () => {
     await request(app).put(`/v1/admin/assistant/knowledge/${docId}`).set(as(tok.content!)).send({ title: `Bamboo fence ${tag}`, body: 'Updated: fences up to 3 metres.', enabled: false }).expect(200);
     await request(app).put('/v1/admin/assistant/knowledge/not-an-id').set(as(tok.content!)).send({ title: 'xxx', body: 'xxxxxxxxxxxx', enabled: true }).expect(404);

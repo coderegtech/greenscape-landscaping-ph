@@ -7,8 +7,8 @@ export const AssistantSend = z.object({
 });
 export type AssistantSend = z.infer<typeof AssistantSend>;
 
-export const ASSISTANT_PROVIDERS = { anthropic: 'Claude (Anthropic)', openai: 'OpenAI-compatible API', mock: 'Offline test assistant' } as const;
-export type AssistantProvider = keyof typeof ASSISTANT_PROVIDERS;
+/** Which AI service answers is the server's business (its environment), not an admin setting. */
+export type AssistantProvider = 'anthropic' | 'openai' | 'mock';
 
 /** Built-in knowledge the assistant may draw on, each switchable by an admin. */
 export const ASSISTANT_SOURCES = {
@@ -24,9 +24,6 @@ export const AssistantSettings = z.object({
   enabled: z.boolean(),
   greeting: z.string().trim().min(1).max(300),
   instructions: z.string().trim().max(4000),
-  provider: z.enum(Object.keys(ASSISTANT_PROVIDERS) as [AssistantProvider, ...AssistantProvider[]]),
-  model: z.string().trim().min(1).max(80).regex(/^[\w.:/-]+$/, 'Letters, digits and . : / - _ only'),
-  maxOutputTokens: z.coerce.number().int().min(256).max(8000),
   dailyMessagesPerUser: z.coerce.number().int().min(1).max(500),
   retentionDays: z.coerce.number().int().min(7).max(730),
   suggestedQuestions: z.array(z.string().trim().min(3).max(120)).max(6),

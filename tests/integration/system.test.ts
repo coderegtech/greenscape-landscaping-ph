@@ -86,26 +86,6 @@ describe('sign out everywhere', () => {
   });
 });
 
-describe('system monitoring', () => {
-  it('needs system.monitor', async () => {
-    await request(app).get('/v1/admin/system').expect(401);
-    await request(app).get('/v1/admin/system').set(as(t.content)).expect(403);
-  });
-
-  it('reports checks, a week of counters (refusals counted), jobs and webhooks', async () => {
-    const before = (await request(app).get('/v1/admin/system').set(as(t.admin)).expect(200)).body;
-    expect(before.checks.postgres.ok).toBe(true);
-    expect(before.checks.mongo.ok).toBe(true);
-    expect(before.requests).toHaveLength(7);
-    expect(before.webhooks).toHaveProperty('failed7d');
-    expect(before.pushJobs).toHaveProperty('overdue');
-    await request(app).get('/v1/users').set(as(t.content)).expect(403);
-    await sleep(200); // counters are written when the response finishes
-    const after = (await request(app).get('/v1/admin/system').set(as(t.admin)).expect(200)).body;
-    expect(after.requests.at(-1).s403).toBeGreaterThan(before.requests.at(-1).s403);
-  });
-});
-
 describe('audit log', () => {
   it('needs audit.read and filters by action and entity', async () => {
     await request(app).get('/v1/admin/audit').set(as(t.content)).expect(403);

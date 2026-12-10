@@ -809,7 +809,7 @@ model WishlistItem {
   @@id([userId, productId])
 }
 
-/// A chat with the AI assistant. Belongs to one signed-in user; only they (and staff with assistant.read) can read it.
+/// A chat with the AI assistant. Belongs to one signed-in user; only they (and no staff screen shows it) can read it.
 model AssistantConversation {
   id        String             @id @default(uuid()) @db.Uuid
   userId    String             @db.Uuid

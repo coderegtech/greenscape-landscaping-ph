@@ -55,6 +55,8 @@ export const EnvSchema = z.object({
   COOLIFY_BASE_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
   COOLIFY_API_TOKEN: z.string().min(8).optional().or(z.literal('').transform(() => undefined)),
   COOLIFY_POLL_INTERVAL_SECONDS: z.coerce.number().int().min(10).max(3600).default(30),
+  // Model the assistant uses. Optional with an Anthropic key; required for an OpenAI-compatible service.
+  ASSISTANT_MODEL: z.string().max(80).regex(/^[\w.:/-]+$/).optional().or(z.literal('').transform(() => undefined)),
   API_DOCS: z.enum(['true', 'false']).optional(),
 });
 export type Env = z.infer<typeof EnvSchema>;

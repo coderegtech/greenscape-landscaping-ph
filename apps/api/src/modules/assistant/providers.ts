@@ -26,12 +26,6 @@ export interface ChatProvider {
 }
 
 /** Which providers have credentials in this environment (shown in the admin; keys themselves are never sent). */
-export const providerStatus = (env: Env) => ({
-  anthropic: !!env.ANTHROPIC_API_KEY,
-  openai: !!(env.OPENAI_COMPAT_BASE_URL && env.OPENAI_COMPAT_API_KEY),
-  mock: true,
-});
-
 export function createProvider(name: AssistantProvider, env: Env): ChatProvider | null {
   if (name === 'anthropic') return env.ANTHROPIC_API_KEY ? anthropicProvider(env.ANTHROPIC_API_KEY) : null;
   if (name === 'openai') return env.OPENAI_COMPAT_BASE_URL && env.OPENAI_COMPAT_API_KEY ? openAiCompatibleProvider(env.OPENAI_COMPAT_BASE_URL, env.OPENAI_COMPAT_API_KEY) : null;

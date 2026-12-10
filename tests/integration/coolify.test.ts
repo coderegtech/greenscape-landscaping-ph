@@ -15,7 +15,7 @@ let stub: Stub;
 let deps: Deps;
 let app: ReturnType<typeof createApp>;
 const authIds: string[] = [];
-const t = { admin: '', content: '' };
+const t = { admin: '', plainAdmin: '', content: '' };
 
 async function withRoles(label: string, roles: string[]) {
   const u = await signedInUser(`${label}-${tag}`);
@@ -37,7 +37,7 @@ beforeAll(async () => {
   deps = await testDeps({ CACHE_PREFIX: `gs:test:${tag}`, MONGODB_DB: 'greenscape_test_coolify', COOLIFY_BASE_URL: stub.url, COOLIFY_API_TOKEN: STUB_TOKEN });
   app = createApp(deps);
   await clearData();
-  [t.admin, t.content] = await Promise.all([withRoles('admin', ['admin']), withRoles('cms', ['content_manager'])]);
+  [t.admin, t.plainAdmin, t.content] = await Promise.all([withRoles('super', ['super_admin']), withRoles('admin', ['admin']), withRoles('cms', ['content_manager'])]);
 }, 60_000);
 
 afterAll(async () => {
@@ -56,6 +56,7 @@ describe('coolify monitoring', () => {
     for (const path of ['/overview', '/history', '/deployments', '/deployments/x/logs', '/logs/application/app1']) {
       await request(app).get(`${BASE}${path}`).expect(401);
       await request(app).get(`${BASE}${path}`).set(as(t.content)).expect(403);
+      await request(app).get(`${BASE}${path}`).set(as(t.plainAdmin)).expect(403); // technical: super admin only
     }
   });
 

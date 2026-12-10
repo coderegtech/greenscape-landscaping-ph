@@ -350,13 +350,11 @@ test('admin portal', async ({ page }) => {
     ['reports', 'attendance-report', '/reports/attendance'],
     ['users', 'users', '/users'],
     ['users', 'roles', '/users/roles'],
-    ['system', 'system', '/system'],
     ['settings', 'settings', '/settings'],
     ['settings', 'delivery-zones', '/settings/delivery'],
     ['audit', 'audit', '/audit'],
     ['assistant', 'assistant-settings', '/assistant'],
     ['assistant', 'assistant-knowledge', '/assistant/knowledge'],
-    ['assistant', 'assistant-conversations', '/assistant/conversations'],
   ];
   for (const [area, name, route] of pages) await S(area, name, route);
 
@@ -371,7 +369,6 @@ test('admin portal', async ({ page }) => {
     ['employees', 'employee-detail', '/employees', '/employees/', ['/employees/new', '/employees/schedules']],
     ['attendance', 'employee-days', '/attendance', '/attendance/employee/'],
     ['users', 'role-editor', '/users/roles', '/users/roles/'],
-    ['assistant', 'conversation-detail', '/assistant/conversations', '/assistant/conversations/'],
   ];
   for (const [area, name, list, prefix, exclude] of detailPages) {
     if (ONLY && !ONLY.some((f) => `admin/${area}`.startsWith(f))) continue;

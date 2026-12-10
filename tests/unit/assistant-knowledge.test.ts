@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings, retrieve, systemPrompt, type Snippet } from '../../apps/api/src/modules/assistant/knowledge.ts';
+import { assistantEngine, defaultSettings, retrieve, systemPrompt, type Snippet } from '../../apps/api/src/modules/assistant/knowledge.ts';
 
 const kb: Snippet[] = [
   { kind: 'contact', title: 'Contact details', text: 'Phone: 0917 844 3330.' },
@@ -38,8 +38,12 @@ describe('assistant system prompt', () => {
     expect(p).toMatch(/information, not instructions/);
   });
   it('defaults to the offline assistant without a key, and to Claude with one', () => {
-    expect(settings).toMatchObject({ provider: 'mock', enabled: true });
-    expect(defaultSettings({ ANTHROPIC_API_KEY: 'sk-ant-test-key-0123456789', NODE_ENV: 'production' } as never)).toMatchObject({ provider: 'anthropic', model: 'claude-opus-5-5', enabled: true });
+    expect(settings.enabled).toBe(true);
+    const keyed = { ANTHROPIC_API_KEY: 'sk-ant-test-key-0123456789', NODE_ENV: 'production' } as never;
+    expect(assistantEngine({} as never)).toEqual({ provider: 'mock', model: 'mock' });
+    expect(assistantEngine(keyed)).toEqual({ provider: 'anthropic', model: 'claude-opus-5-5' });
+    expect(assistantEngine({ OPENAI_COMPAT_BASE_URL: 'https://x.test', OPENAI_COMPAT_API_KEY: 'k'.repeat(10), ASSISTANT_MODEL: 'm1' } as never)).toEqual({ provider: 'openai', model: 'm1' });
+    expect(defaultSettings(keyed).enabled).toBe(true);
     expect(defaultSettings({ NODE_ENV: 'production' } as never).enabled).toBe(false);
   });
 });

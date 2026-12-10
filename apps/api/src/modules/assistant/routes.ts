@@ -1,5 +1,4 @@
 import { collections, ObjectId } from '@greenscape/content';
-import { Prisma } from '@greenscape/database';
 import { AssistantSend, AssistantSettings, KnowledgeDocInput, z } from '@greenscape/validation';
 import { Router, type Response } from 'express';
 import { audit } from '../../lib/audit.ts';
@@ -9,8 +8,8 @@ import { SETTINGS_TAG } from '../../lib/notify.ts';
 import { currentAuth, requireAuth, requirePermission } from '../../middleware/auth.ts';
 import { formLimit } from '../../middleware/form-limit.ts';
 import { postCustomerMessage } from '../admin/routes.ts';
-import { ASSISTANT_SETTING_KEY, KNOWLEDGE_TAG, defaultSettings, loadKnowledge, loadSettings, retrieve, systemPrompt, withAvailability } from './knowledge.ts';
-import { createProvider, providerStatus, type ChatTurn } from './providers.ts';
+import { ASSISTANT_SETTING_KEY, KNOWLEDGE_TAG, MAX_OUTPUT_TOKENS, assistantEngine, loadKnowledge, loadSettings, retrieve, systemPrompt, withAvailability } from './knowledge.ts';
+import { createProvider, type ChatTurn } from './providers.ts';
 
 const Id = z.string().uuid();
 const HISTORY_TURNS = 20;
@@ -23,12 +22,13 @@ export function assistantRoutes(deps: Deps) {
   const { db, env, redis, log } = deps;
   const r = Router();
 
-  const usable = (s: AssistantSettings) => (s.provider === 'mock' && env.NODE_ENV === 'production' ? null : createProvider(s.provider, env));
+  const engine = assistantEngine(env);
+  const usable = () => (engine.provider === 'mock' && env.NODE_ENV === 'production' ? null : createProvider(engine.provider, env));
 
   // Public: what the widget shows before sign-in. No personal data, so a short shared cache is fine.
   r.get('/assistant/config', async (_req, res) => {
     const s = await loadSettings(deps);
-    res.set('cache-control', 'public, max-age=60').json({ enabled: s.enabled && !!usable(s), greeting: s.greeting, suggestedQuestions: s.suggestedQuestions, dailyLimit: s.dailyMessagesPerUser });
+    res.set('cache-control', 'public, max-age=60').json({ enabled: s.enabled && !!usable(), greeting: s.greeting, suggestedQuestions: s.suggestedQuestions, dailyLimit: s.dailyMessagesPerUser });
   });
 
   r.use('/assistant/conversations', requireAuth);
@@ -72,7 +72,7 @@ export function assistantRoutes(deps: Deps) {
     const auth = currentAuth(res);
     const input = AssistantSend.parse(req.body);
     const settings = await loadSettings(deps);
-    const provider = settings.enabled ? usable(settings) : null;
+    const provider = settings.enabled ? usable() : null;
     if (!provider) throw new AppError(503, 'ASSISTANT_UNAVAILABLE', 'The assistant is not available right now. Please use “Talk to a person” or call us on 0917 844 3330.');
 
     const since = new Date(Date.now() - 86_400_000);
@@ -106,7 +106,7 @@ export function assistantRoutes(deps: Deps) {
       let text = '';
       let outcome: { model?: string; inputTokens?: number; outputTokens?: number; refused?: boolean; error?: string } = {};
       try {
-        for await (const ev of provider.stream({ system, messages: turns, model: settings.model, maxOutputTokens: settings.maxOutputTokens, signal: abort.signal })) {
+        for await (const ev of provider.stream({ system, messages: turns, model: engine.model, maxOutputTokens: MAX_OUTPUT_TOKENS, signal: abort.signal })) {
           if (ev.type === 'text') {
             if (text.length >= MAX_REPLY_CHARS) continue;
             text += ev.text;
@@ -115,12 +115,12 @@ export function assistantRoutes(deps: Deps) {
         }
       } catch (err) {
         outcome.error = abort.signal.aborted ? 'aborted' : err instanceof Error ? err.message.slice(0, 300) : 'unknown error';
-        if (!abort.signal.aborted) log.error({ err, provider: provider.name, model: settings.model }, 'assistant provider failed');
+        if (!abort.signal.aborted) log.error({ err, provider: provider.name, model: engine.model }, 'assistant provider failed');
       }
       const aborted = outcome.error === 'aborted';
       const content = aborted ? text || '(stopped)' : outcome.error ? FAILED : outcome.refused || !text.trim() ? REFUSED : text;
       const saved = await db.assistantMessage.create({
-        data: { conversationId: conversation.id, role: 'assistant', content, provider: provider.name, model: outcome.model ?? settings.model, inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens, error: outcome.error ?? (outcome.refused ? 'refused' : null) },
+        data: { conversationId: conversation.id, role: 'assistant', content, provider: provider.name, model: outcome.model ?? engine.model, inputTokens: outcome.inputTokens, outputTokens: outcome.outputTokens, error: outcome.error ?? (outcome.refused ? 'refused' : null) },
       });
       await db.assistantConversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date() } });
       if (!abort.signal.aborted) {
@@ -136,7 +136,7 @@ export function assistantRoutes(deps: Deps) {
   return r;
 }
 
-/** Admin: settings, approved knowledge, usage and (personal data, audited) customer conversations. */
+/** Admin: settings and approved knowledge. */
 export function assistantAdminRoutes(deps: Deps) {
   const { db, env, cache, mongo } = deps;
   const r = Router();
@@ -147,12 +147,11 @@ export function assistantAdminRoutes(deps: Deps) {
   };
 
   r.get('/settings', requirePermission('assistant.manage'), async (_req, res) => {
-    res.set('cache-control', 'no-store').json({ settings: await loadSettings(deps), defaults: defaultSettings(env), providers: providerStatus(env), production: env.NODE_ENV === 'production' });
+    res.set('cache-control', 'no-store').json({ settings: await loadSettings(deps), connected: assistantEngine(env).provider !== 'mock' });
   });
   r.put('/settings', requirePermission('assistant.manage'), async (req, res) => {
     const value = AssistantSettings.parse(req.body);
-    if (!providerStatus(env)[value.provider]) throw AppError.badRequest('That provider has no API key on the server yet. See docs/auth/ai-assistant.md.');
-    if (value.provider === 'mock' && env.NODE_ENV === 'production' && value.enabled) throw AppError.badRequest('The offline test assistant cannot answer customers in production. Choose Claude or the OpenAI-compatible provider.');
+    if (assistantEngine(env).provider === 'mock' && env.NODE_ENV === 'production' && value.enabled) throw AppError.badRequest('No AI service is connected yet, so the assistant cannot be switched on. Ask your technical support to add one.');
     const userId = currentAuth(res).userId;
     await db.$transaction(async (tx) => {
       const before = await tx.appSetting.findUnique({ where: { key: ASSISTANT_SETTING_KEY } });
@@ -192,45 +191,6 @@ export function assistantAdminRoutes(deps: Deps) {
     res.status(204).end();
   });
 
-  // Usage: counts and tokens per Manila day, no message content.
-  r.get('/usage', requirePermission('assistant.read'), async (_req, res) => {
-    const days = await db.$queryRaw<{ day: string; messages: bigint; replies: bigint; errors: bigint; input_tokens: bigint | null; output_tokens: bigint | null; users: bigint }[]>(Prisma.sql`
-      SELECT to_char(date_trunc('day', m."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Manila'), 'YYYY-MM-DD') AS day,
-             count(*) FILTER (WHERE m.role = 'user') AS messages,
-             count(*) FILTER (WHERE m.role = 'assistant') AS replies,
-             count(*) FILTER (WHERE m.error IS NOT NULL AND m.error NOT IN ('aborted')) AS errors,
-             sum(m."inputTokens") AS input_tokens, sum(m."outputTokens") AS output_tokens,
-             count(DISTINCT c."userId") AS users
-      FROM "AssistantMessage" m JOIN "AssistantConversation" c ON c.id = m."conversationId"
-      WHERE m."createdAt" >= now() - interval '30 days'
-      GROUP BY 1 ORDER BY 1`);
-    const errors = await db.assistantMessage.findMany({ where: { error: { notIn: ['aborted'] }, NOT: { error: null } }, orderBy: { createdAt: 'desc' }, take: 25, select: { id: true, createdAt: true, provider: true, model: true, error: true } });
-    const n = (v: bigint | null) => Number(v ?? 0);
-    res.set('cache-control', 'no-store').json({
-      days: days.map((d) => ({ day: d.day, messages: n(d.messages), replies: n(d.replies), errors: n(d.errors), inputTokens: n(d.input_tokens), outputTokens: n(d.output_tokens), users: n(d.users) })),
-      errors: errors.map((e) => ({ ...e, createdAt: e.createdAt.toISOString() })),
-    });
-  });
-
-  r.get('/conversations', requirePermission('assistant.read'), async (req, res) => {
-    const q = z.object({ page: z.coerce.number().int().min(1).max(1000).default(1), status: z.enum(['open', 'escalated']).optional() }).parse(req.query);
-    const where = q.status ? { status: q.status } : {};
-    const [total, rows] = await Promise.all([
-      db.assistantConversation.count({ where }),
-      db.assistantConversation.findMany({ where, orderBy: { updatedAt: 'desc' }, skip: (q.page - 1) * 30, take: 30, select: { id: true, title: true, status: true, updatedAt: true, user: { select: { email: true, displayName: true } }, _count: { select: { messages: true } } } }),
-    ]);
-    res.set('cache-control', 'no-store').json({ total, page: q.page, pageSize: 30, rows: rows.map((c) => ({ id: c.id, title: c.title, status: c.status, updatedAt: c.updatedAt.toISOString(), customer: c.user.displayName ?? c.user.email, email: c.user.email, messages: c._count.messages })) });
-  });
-  r.get('/conversations/:id', requirePermission('assistant.read'), async (req, res) => {
-    const id = Id.parse(req.params.id);
-    const c = await db.assistantConversation.findUnique({ where: { id }, include: { user: { select: { email: true, displayName: true } }, messages: { orderBy: { createdAt: 'asc' }, take: 500 } } });
-    if (!c) throw AppError.notFound('Conversation not found');
-    await audit(db, req, res, { action: 'assistant.conversation.view', entityType: 'AssistantConversation', entityId: id }); // reading a customer's chat is logged
-    res.set('cache-control', 'no-store').json({
-      id: c.id, title: c.title, status: c.status, customer: c.user.displayName ?? c.user.email, email: c.user.email,
-      messages: c.messages.map((m) => ({ id: m.id, role: m.role, content: m.content, provider: m.provider, model: m.model, inputTokens: m.inputTokens, outputTokens: m.outputTokens, error: m.error, createdAt: m.createdAt.toISOString() })),
-    });
-  });
   return r;
 }
 

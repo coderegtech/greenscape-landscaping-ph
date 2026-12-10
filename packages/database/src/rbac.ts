@@ -12,7 +12,7 @@ export const PERMISSIONS = {
   'settings.manage': 'Change site settings',
   'settings.secrets': 'View/change integration secrets',
   'audit.read': 'View the audit log',
-  'system.monitor': 'View system health, error and refusal counts, failed jobs and webhooks',
+  'system.monitor': 'View server and deployment monitoring (Coolify)',
 
   'cms.read': 'View CMS content including drafts',
   'cms.write': 'Edit CMS drafts',
@@ -41,7 +41,6 @@ export const PERMISSIONS = {
   'messages.read': 'Read customer conversations',
   'messages.reply': 'Reply to customer conversations',
   'assistant.manage': 'Configure the AI assistant: instructions, greeting, availability, model, knowledge sources',
-  'assistant.read': 'Read AI assistant conversations of customers, and usage (personal data: admins only by default)',
   'notifications.broadcast': 'Send announcements to staff or customers',
 
   'employees.read': 'View employee records',
@@ -80,7 +79,7 @@ interface RoleDef { name: string; grants: Grant[]; except?: PermissionKey[] }
 
 export const ROLES = {
   super_admin: { name: 'Super Administrator', grants: ['*'] },
-  admin: { name: 'Administrator', grants: ['*'], except: ['roles.manage_super', 'settings.secrets'] },
+  admin: { name: 'Administrator', grants: ['*'], except: ['roles.manage_super', 'settings.secrets', 'system.monitor'] },
   content_manager: { name: 'Content Manager', grants: ['admin.access', 'cms.*', 'media.*', 'testimonials.moderate', 'quotations.read', 'messages.read', 'messages.reply', 'assistant.manage', 'analytics.read', 'profile.self'] },
   ecommerce_manager: {
     name: 'E-commerce Manager',
@@ -126,7 +125,7 @@ export const CUSTOMER_PERMISSIONS: ReadonlySet<string> = new Set(expandGrants(RO
 export const SELF_SERVICE_PERMISSIONS: ReadonlySet<string> = new Set([...expandGrants(ROLES.customer), ...expandGrants(ROLES.employee)]);
 
 /** Permissions only the built-in administrator roles hold: a custom role can never carry them (no self-made super admins). */
-export const RESERVED_PERMISSIONS: PermissionKey[] = ['roles.define', 'roles.manage_super', 'settings.secrets'];
+export const RESERVED_PERMISSIONS: PermissionKey[] = ['roles.define', 'roles.manage_super', 'settings.secrets', 'system.monitor'];
 
 /** Role editor: sign-in and self-service access, shown as plain checkboxes above the grid. */
 export const ACCESS_PERMISSIONS: PermissionKey[] = ['admin.access', 'profile.self', 'orders.self', 'quotations.self', 'attendance.self', 'leave.self'];
@@ -141,7 +140,7 @@ export const PERMISSION_GRID: GridRow[] = [
   { module: 'Roles', update: 'roles.manage', other: ['roles.define', 'roles.manage_super'] },
   { module: 'Site settings', view: 'settings.read', update: 'settings.manage', other: ['settings.secrets'] },
   { module: 'Audit log', view: 'audit.read' },
-  { module: 'System monitoring', view: 'system.monitor' },
+  { module: 'Infrastructure monitoring', view: 'system.monitor' },
   { module: 'Website content', view: 'cms.read', update: 'cms.write', other: ['cms.publish'] },
   { module: 'Media', view: 'media.read', update: 'media.write' },
   { module: 'Testimonials', update: 'testimonials.moderate' },
@@ -156,7 +155,7 @@ export const PERMISSION_GRID: GridRow[] = [
   { module: 'Approvals inbox', view: 'approvals.read' },
   { module: 'Messages', view: 'messages.read', update: 'messages.reply' },
   { module: 'Announcements', create: 'notifications.broadcast' },
-  { module: 'AI assistant', view: 'assistant.read', update: 'assistant.manage' },
+  { module: 'AI assistant', update: 'assistant.manage' },
   { module: 'Employees', view: 'employees.read', update: 'employees.manage' },
   { module: 'Attendance', view: 'attendance.read', update: 'attendance.manage', other: ['attendance.approve'] },
   { module: 'Leave', view: 'leave.read', update: 'leave.approve' },

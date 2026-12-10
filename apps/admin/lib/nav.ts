@@ -75,12 +75,10 @@ export const ADMIN_IA: { title: string; items: Item[] }[] = [
     items: [
       { label: 'Users', href: '/users', permission: 'users.read', ready: true, icon: 'users' },
       { label: 'Roles', href: '/users/roles', permission: 'users.read', ready: true, icon: 'roles' },
-      { label: 'System monitoring', href: '/system', permission: 'system.monitor', ready: true, icon: 'system' },
       { label: 'Settings', href: '/settings', permission: 'settings.read', ready: true, icon: 'settings' },
       { label: 'Audit logs', href: '/audit', permission: 'audit.read', ready: true, icon: 'audit' },
       { label: 'Assistant settings', href: '/assistant', permission: 'assistant.manage', ready: true, icon: 'assistant' },
       { label: 'Assistant knowledge', href: '/assistant/knowledge', permission: 'assistant.manage', ready: true, icon: 'knowledge' },
-      { label: 'Assistant chats', href: '/assistant/conversations', permission: 'assistant.read', ready: true, icon: 'chats' },
     ],
   },
 ];

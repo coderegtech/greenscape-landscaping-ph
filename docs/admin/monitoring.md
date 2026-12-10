@@ -1,20 +1,9 @@
 # Monitoring
 
-## Admin → System status (`system.monitor`: super admin and admin)
+## Coolify monitoring (`system.monitor`: super admin)
 
-`GET /v1/admin/system`, shown at `/system`:
-
-| Section | Source |
-|---|---|
-| Services: Postgres, MongoDB, Redis, Supabase Storage, each OK/down with latency | Live checks on every page load |
-| Version, environment, API uptime | `APP_VERSION`, `NODE_ENV`, process start |
-| Errors and refused requests per day, last 7 days: server errors (5xx), not signed in (401), refused (403), rate limited (429) | Redis hash per Manila day, kept 8 days (`requestCounters` middleware) |
-| Recent server errors: time, method, path, status, request id (last 20) | Redis list; look the request id up in the logs or Sentry for detail |
-| Payment webhooks: failed in 7 days, unprocessed for over 10 minutes, latest failures | `WebhookEvent` (Postgres) |
-| Push notification jobs: failed in 7 days, overdue, latest failures | `NotificationDelivery` (Postgres) |
-
-The counters hold no personal data (no addresses, users or bodies). If Redis is down the counters pause; the log stream
-and Sentry still have every event.
+Servers and deployments: [infrastructure/coolify.md](../infrastructure/coolify.md). The older System status screen and its
+request counters were removed; use the health endpoints, logs and Sentry below.
 
 ## Admin → Audit log (`audit.read`: super admin and admin)
 

@@ -16,7 +16,7 @@ health. What each person sees is decided by their permissions, checked by the AP
 | [Commerce](commerce.md) | Business | `/orders`, `/products`, `/inventory`, `/customers`, `/quotations`, `/messages`, `/reports/sales`, `/settings/delivery` |
 | [CMS](cms.md) | Content | `/cms`, `/cms/[type]`, `/cms/[type]/new`, `/cms/[type]/[slug]`, `/cms/gallery`, `/cms/testimonials`, `/cms/faqs`, `/cms/site` |
 | [HR and attendance](hr.md) | Workforce | `/employees`, `/employees/new`, `/employees/[id]`, `/employees/schedules`, `/attendance`, `/attendance/employee/[id]`, `/attendance/corrections`, `/leave`, `/leave/balances`, `/leave/settings`, `/reports/attendance` |
-| [Users, roles and system](system.md) | Administration | `/users`, `/users/roles`, `/users/roles/[key]`, `/system`, `/settings`, `/audit`, `/assistant`, `/assistant/knowledge`, `/assistant/conversations`, `/assistant/conversations/[id]` |
+| [Users, roles and system](system.md) | Administration | `/users`, `/users/roles`, `/users/roles/[key]`, `/settings`, `/audit`, `/assistant`, `/assistant/knowledge` |
 
 ## Shell
 
