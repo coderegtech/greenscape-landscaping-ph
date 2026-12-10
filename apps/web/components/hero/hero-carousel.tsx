@@ -68,7 +68,7 @@ export function HeroCarousel({ photos }: { photos: MediaRef[] }) {
       <div className="absolute inset-x-0 top-[37.43%] bottom-0 overflow-clip rounded-b-md bg-paper-3">
         {live.map((p, i) => (
           <div key={p.url} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${live.length}`} aria-hidden={i !== active} className="bh-slide absolute inset-0" data-active={i === active || undefined}>
-            <Image src={p.url} alt={p.alt} fill priority={i === 0} sizes={zoomed && i === active ? '200vw' : '(min-width: 64rem) 34rem, 90vw'} placeholder={p.blurDataUrl ? 'blur' : 'empty'} blurDataURL={p.blurDataUrl} className="object-cover motion-safe:transition-[scale] motion-safe:duration-300" style={{ objectPosition: focal(p), transformOrigin: 'var(--zoom-at, center)', scale: zoomed && i === active ? ZOOM : 1 }} onError={() => setBroken((b) => [...b, p.url])} />
+            <Image src={p.url} alt={p.alt} fill priority={i === 0} sizes={zoomed && i === active ? '(min-width: 64rem) 75rem, 200vw' : '(min-width: 64rem) 34rem, 90vw'} placeholder={p.blurDataUrl ? 'blur' : 'empty'} blurDataURL={p.blurDataUrl} className="object-cover motion-safe:transition-[scale] motion-safe:duration-300" style={{ objectPosition: focal(p), transformOrigin: 'var(--zoom-at, center)', scale: zoomed && i === active ? ZOOM : 1 }} onError={() => setBroken((b) => [...b, p.url])} />
           </div>
         ))}
       </div>
@@ -82,9 +82,7 @@ export function HeroCarousel({ photos }: { photos: MediaRef[] }) {
         onPointerLeave={(e) => e.pointerType === 'mouse' && setZoomed(false)}
         onPointerMove={aimAt}
         onClick={(e) => {
-          const by = (e.nativeEvent as PointerEvent).pointerType;
-          if (by === 'mouse') return; // hover already zooms
-          if (by) aimAt(e);
+          if (e.detail) aimAt(e); // 0 for the keyboard, which keeps the last spot
           setZoomed((z) => !z);
         }}
         onBlur={() => setZoomed(false)}
