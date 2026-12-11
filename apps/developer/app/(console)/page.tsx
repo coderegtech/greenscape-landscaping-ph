@@ -5,6 +5,7 @@ import { Activity, CircleAlert, Clock, Gauge, RefreshCw } from 'lucide-react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { TrafficChart } from '@/components/traffic-chart';
+import { Card, Pill, when } from '@/components/ui';
 import { getDeveloper } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'System overview' };
@@ -27,22 +28,8 @@ const Status = z.object({
 const LABEL: Record<string, string> = { postgres: 'PostgreSQL', mongo: 'MongoDB', redis: 'Redis', storage: 'Supabase Storage', websocket: 'WebSocket' };
 const RANGES = [[15, 'Last 15 minutes'], [60, 'Last hour'], [360, 'Last 6 hours'], [1440, 'Last 24 hours']] as const;
 const short = (ymd: string) => new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-PH', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const when = (iso: string) => new Date(iso).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' });
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-PH', { timeStyle: 'short', timeZone: 'Asia/Manila' });
 const uptime = (s: number) => (s >= 86_400 ? `${Math.floor(s / 86_400)}d ${Math.floor((s % 86_400) / 3600)}h` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`);
-
-function Card({ title, id, className = '', children }: { title: string; id: string; className?: string; children: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className={`min-w-0 rounded-xl border border-rule bg-paper-3 ${className}`}>
-      <h3 id={id} className="max-w-none border-b border-rule px-4 py-3 font-sans text-base font-bold">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-const Pill = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => (
-  <span className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${ok ? 'bg-(--ok-soft) text-(--ok)' : 'bg-(--bad-soft) text-(--bad)'}`}>● {children}</span>
-);
 
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ minutes?: string }> }) {
   if (!(await getDeveloper())) redirect('/'); // the layout shows the no-access screen

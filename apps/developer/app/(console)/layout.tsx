@@ -1,6 +1,6 @@
 import { SignOutButton } from '@greenscape/ui/auth-forms';
 import { AdminShell } from '@greenscape/ui/layout/admin-shell';
-import { Gauge } from 'lucide-react';
+import { Cable, Database, FileCode2, Gauge, ListFilter, SearchCheck, Settings2, ShieldCheck } from 'lucide-react';
 import { getDeveloper } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,12 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   return (
     <AdminShell
       app="Developer"
-      groups={[{ title: 'Overview', items: [{ label: 'System overview', href: '/', icon: <Gauge /> }] }]}
+      groups={[
+        { title: 'Overview', items: [{ label: 'System overview', href: '/', icon: <Gauge /> }] },
+        { title: 'Operations', items: [{ label: 'Infrastructure', href: '/infrastructure', icon: <Database /> }, { label: 'Integrations', href: '/integrations', icon: <Cable /> }] },
+        { title: 'Developer tools', items: [{ label: 'API activity log', href: '/requests', icon: <ListFilter /> }, { label: 'API documentation', href: '/documentation', icon: <FileCode2 /> }, { label: 'SEO audit', href: '/seo', icon: <SearchCheck /> }] },
+        { title: 'Governance', items: [{ label: 'Security & audit', href: '/security', icon: <ShieldCheck /> }, { label: 'Configuration', href: '/configuration', icon: <Settings2 /> }] },
+      ]}
       title="Developer"
       user={{ name: me.user.displayName || me.user.email, email: me.user.email, roles: me.roles }}
       account={<SignOutButton />}

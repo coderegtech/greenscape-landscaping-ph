@@ -77,6 +77,54 @@ describe('system monitoring', () => {
   });
 });
 
+describe('developer console pages', () => {
+  const open = async (path: string) => (await request(app).get(`/v1/developer/${path}`).set(as(t.super)).expect(200)).body;
+
+  it.each(['infrastructure', 'integrations', 'requests', 'openapi', 'seo', 'security', 'configuration'])('%s is for super admins with an authenticator session', async (path) => {
+    await request(app).get(`/v1/developer/${path}`).expect(401);
+    await request(app).get(`/v1/developer/${path}`).set(as(t.admin)).expect(403);
+    const password = await request(app).get(`/v1/developer/${path}`).set(as(t.superAal1)).expect(403);
+    expect(password.body.error.code).toBe('MFA_REQUIRED');
+    await open(path);
+  });
+
+  it('reports real figures', async () => {
+    const infra = await open('infrastructure');
+    const postgres = infra.services.find((s: { name: string }) => s.name === 'PostgreSQL');
+    expect(postgres.ok).toBe(true);
+    expect(postgres.facts.map((f: string[]) => f[0])).toContain('Database size');
+    expect((await open('integrations')).integrations.map((i: { name: string }) => i.name)).toContain('Web Push');
+    expect(Object.keys((await open('openapi')).paths)).toContain('/v1/developer/system');
+    expect((await open('seo')).pages.map((p: { path: string }) => p.path)).toContain('/');
+    const u = await withRoles('logged', []);
+    await request(app).post(`/v1/users/${u.userId}/sessions/revoke`).set(as(t.admin)).expect(204);
+    const security = await open('security?action=user.sessions');
+    expect(security.items.length).toBeGreaterThan(0);
+    expect(security.items.every((i: { action: string }) => i.action.startsWith('user.sessions'))).toBe(true);
+    for (const hidden of ['before', 'after', 'ip', 'userAgent']) expect(security.items[0]).not.toHaveProperty(hidden);
+  });
+
+  it('logs requests by route pattern, never the raw path or query, and filters them', async () => {
+    await request(app).get(`/v1/users/${adminId}?email=private-${tag}`).set(as(t.content));
+    await sleep(200);
+    const log = await open('requests?status=4xx');
+    expect(log.items.every((i: { status: number }) => i.status >= 400 && i.status < 500)).toBe(true);
+    expect(log.items.length).toBeGreaterThan(0);
+    const all = JSON.stringify((await open('requests')).items);
+    expect(all).toContain('/v1/developer/infrastructure');
+    expect(all).not.toContain(adminId);
+    expect(all).not.toContain(`private-${tag}`);
+  });
+
+  it('never returns a secret value', async () => {
+    const text = JSON.stringify([await open('configuration'), await open('integrations'), await open('infrastructure')]);
+    const e = deps.env;
+    for (const secret of [e.DATABASE_URL, e.MONGODB_URL, e.REDIS_URL, e.SMTP_URL, e.SUPABASE_SECRET_KEY, e.INTERNAL_API_KEY, e.REVALIDATE_SECRET, e.PREVIEW_SECRET, e.MOCK_PAYMENT_SECRET, e.VAPID_PRIVATE_KEY, ...e.QUOTE_NOTIFY_TO, ...e.ORDER_NOTIFY_TO]) {
+      if (secret) expect(text).not.toContain(secret);
+    }
+  });
+});
+
 describe('sign out everywhere', () => {
   it('refuses sessions from before the cut-off, kills their refresh tokens, and lets a new sign-in through', async () => {
     const u = await withRoles('victim', []);
