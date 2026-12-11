@@ -3,7 +3,7 @@
 ## System status
 
 Health, error and refusal counts, webhook and push-job failures are in the
-[developer console](../developer/portal.md) (super admin only).
+[developer console](../developer/portal.md) (developer and super admin roles).
 
 ## Admin → Audit log (`audit.read`: super admin and admin)
 

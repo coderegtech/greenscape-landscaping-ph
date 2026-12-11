@@ -12,7 +12,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
       <main id="main" className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 text-center">
         <h1 className="mx-auto text-3xl">No developer access</h1>
         <p className="text-base text-ink-2" data-testid="no-access">
-          This console is for super administrators.
+          This console is for developers.
         </p>
         <div className="flex justify-center">
           <SignOutButton />

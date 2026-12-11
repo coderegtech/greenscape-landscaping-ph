@@ -3,7 +3,9 @@
 `apps/developer` · local http://localhost:3003 · production `developer.<domain>`
 
 Technical monitoring, kept apart from the admin console. It has its own sign-in page and, on its own host, its own
-session. Access needs `system.monitor`, which only **super_admin** holds (reserved: it cannot be added to a custom role).
+session. Access needs `system.monitor`, held by the built-in **developer** role and by super_admin (reserved: it cannot be added to a
+custom role). The developer role opens this console and nothing else in the business; only a super administrator can
+grant or revoke it (admin → Users, or `pnpm --filter @greenscape/database grant-role <email> developer`).
 The API refuses everyone else on every route the console calls. Staff MFA applies as in the admin.
 
 ## Sign in

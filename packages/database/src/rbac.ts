@@ -80,6 +80,7 @@ interface RoleDef { name: string; grants: Grant[]; except?: PermissionKey[] }
 export const ROLES = {
   super_admin: { name: 'Super Administrator', grants: ['*'] },
   admin: { name: 'Administrator', grants: ['*'], except: ['roles.manage_super', 'settings.secrets', 'system.monitor'] },
+  developer: { name: 'Developer', grants: ['system.monitor', 'profile.self'] },
   content_manager: { name: 'Content Manager', grants: ['admin.access', 'cms.*', 'media.*', 'testimonials.moderate', 'quotations.read', 'messages.read', 'messages.reply', 'assistant.manage', 'analytics.read', 'profile.self'] },
   ecommerce_manager: {
     name: 'E-commerce Manager',
@@ -98,8 +99,8 @@ export type RoleKey = keyof typeof ROLES;
 export const ROLE_KEYS = Object.keys(ROLES) as RoleKey[];
 /** Every signed-in user gets this on first sight. */
 export const DEFAULT_ROLE: RoleKey = 'customer';
-/** Roles only a holder of roles.manage_super may grant or revoke (administrators are created by the super admin). */
-export const PROTECTED_ROLES: RoleKey[] = ['super_admin', 'admin'];
+/** Roles only a holder of roles.manage_super may grant or revoke (administrators and developers are made by the super admin). */
+export const PROTECTED_ROLES: RoleKey[] = ['super_admin', 'admin', 'developer'];
 
 export function expandGrants(role: RoleDef): PermissionKey[] {
   const out = new Set<PermissionKey>();

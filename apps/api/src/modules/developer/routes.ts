@@ -1,4 +1,4 @@
-// Operational monitoring for the developer console (system.monitor, super admin only).
+// Operational monitoring for the developer console (system.monitor: the developer and super admin roles).
 // Daily request counters and the recent-error list live in Redis (short-lived, no personal data); everything else is
 // read from records the system already keeps. Full error detail stays in the log stream and Sentry.
 import { Router, type RequestHandler } from 'express';

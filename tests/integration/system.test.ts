@@ -13,7 +13,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let deps: Deps;
 let app: ReturnType<typeof createApp>;
 const authIds: string[] = [];
-const t = { superAal1: '', super: '', admin: '', content: '' };
+const t = { superAal1: '', super: '', developer: '', admin: '', content: '' };
 let adminId = '';
 
 const auth = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }).auth;
@@ -36,8 +36,8 @@ async function withRoles(label: string, roles: string[], signIn: (l: string) => 
 beforeAll(async () => {
   deps = await testDeps({ CACHE_PREFIX: `gs:test:${tag}` });
   app = createApp(deps);
-  const [s, a, c] = await Promise.all([withRoles('super', ['super_admin'], mfaSignedInUser), withRoles('admin', ['admin']), withRoles('cms', ['content_manager'])]);
-  Object.assign(t, { superAal1: s.aal1Token, super: s.token, admin: a.token, content: c.token });
+  const [s, d, a, c] = await Promise.all([withRoles('super', ['super_admin'], mfaSignedInUser), withRoles('dev', ['developer'], mfaSignedInUser), withRoles('admin', ['admin']), withRoles('cms', ['content_manager'])]);
+  Object.assign(t, { superAal1: s.aal1Token, super: s.token, developer: d.token, admin: a.token, content: c.token });
   adminId = a.userId;
 }, 60_000);
 
@@ -86,6 +86,15 @@ describe('developer console pages', () => {
     const password = await request(app).get(`/v1/developer/${path}`).set(as(t.superAal1)).expect(403);
     expect(password.body.error.code).toBe('MFA_REQUIRED');
     await open(path);
+  });
+
+  it('the developer role opens the console and nothing in the business', async () => {
+    await request(app).get('/v1/developer/system').set(as(t.developer)).expect(200);
+    await request(app).get('/v1/developer/configuration').set(as(t.developer)).expect(200);
+    await request(app).get('/v1/users').set(as(t.developer)).expect(403);
+    await request(app).get('/v1/admin/audit').set(as(t.developer)).expect(403);
+    const u = await withRoles('wants-dev', []);
+    await request(app).put(`/v1/users/${u.userId}/roles`).set(as(t.admin)).send({ roles: ['developer'] }).expect(403); // super admin only
   });
 
   it('reports real figures', async () => {

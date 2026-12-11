@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { createPrismaClient } from '@greenscape/database';
 import { API, apiToken, confirmedUser, staffUser } from '../helpers';
 
-export type RoleKey = 'customer' | 'employee' | 'admin' | 'super_admin' | 'content_manager' | 'hr_manager' | 'ecommerce_manager' | 'inventory_staff';
+export type RoleKey = 'customer' | 'employee' | 'admin' | 'super_admin' | 'developer' | 'content_manager' | 'hr_manager' | 'ecommerce_manager' | 'inventory_staff';
 export interface TestUser { email: string; authUserId: string; token: string; userId: string }
 
 /** Calls the API like a portal's server would (bearer token), without logging anything. */
