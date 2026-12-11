@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 /**
- * The signed-in developer, resolved by the API. Returns null without `system.monitor` (super admin only, enforced
+ * The signed-in developer, resolved by the API. Returns null without `system.monitor` (the developer and super admin roles, enforced
  * by the API on every route this app calls). Cached per request.
  */
 export const getDeveloper = cache(async () => {

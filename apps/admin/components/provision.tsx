@@ -28,7 +28,7 @@ export function CreateStaffAccount({ roles, canSuper, adminUrl }: { roles: z.inf
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [made, setMade] = useState<ProvisionedAccount | null>(null);
-  const grantable = roles.filter((r) => r.key !== 'customer' && r.key !== 'employee' && (canSuper || (r.key !== 'admin' && r.key !== 'super_admin')));
+  const grantable = roles.filter((r) => r.key !== 'customer' && r.key !== 'employee' && (canSuper || !['admin', 'super_admin', 'developer'].includes(r.key)));
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);

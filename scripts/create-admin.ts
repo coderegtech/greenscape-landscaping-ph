@@ -44,14 +44,14 @@ try {
     const { error } = await auth.updateUserById(authUserId, { password, email_confirm: true });
     if (error) throw error;
   } else {
-    const { data, error } = await auth.createUser({ email, password, email_confirm: true, user_metadata: { full_name: 'Super Administrator' } });
+    const { data, error } = await auth.createUser({ email, password, email_confirm: true, user_metadata: { full_name: role.name } });
     if (error) throw error;
     authUserId = data.user.id;
   }
 
   const user = await db.user.upsert({
     where: { authUserId },
-    create: { authUserId, email, displayName: 'Super Administrator' },
+    create: { authUserId, email, displayName: role.name },
     update: { email, status: 'ACTIVE' },
   });
   await db.userRole.createMany({ data: [{ userId: user.id, roleId: role.id }], skipDuplicates: true });

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { DEVELOPER, signIn, staffUser } from './helpers';
 
-// The developer console: its own sign-in, super admin only.
+// The developer console: its own sign-in, for the developer and super admin roles.
 test.skip(({ isMobile }) => isMobile, 'a desktop tool; one pass is enough');
 
-test('super admin sets up the authenticator and sees the system overview', async ({ page }) => {
-  const u = await staffUser('developer', ['super_admin']);
+test('a developer sets up the authenticator and sees the system overview', async ({ page }) => {
+  const u = await staffUser('developer', ['developer']);
   await page.goto(`${DEVELOPER}/`);
   await expect(page).toHaveURL(`${DEVELOPER}/login?next=%2F`);
   await signIn(page, u.email);
